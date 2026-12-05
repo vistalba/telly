@@ -1,4 +1,4 @@
-# Nachbau des bestehenden Deployments (Angaben aus dem Auftrag). Platzhalter localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1 wird vom Test ersetzt.
+# Nachbau des bestehenden Deployments (Angaben aus dem Auftrag). Platzhalter fuer image: wird vom Test ersetzt.
 # Annahme (ungeprueft, nicht im Auftrag): Probe-Timings, imagePullPolicy IfNotPresent (kind ohne Registry-Zugriff), Service "telly".
 apiVersion: apps/v1
 kind: Deployment
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: telly
-        image: localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1
+        image: docker.io/simonfr/tellytv:latest
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6077

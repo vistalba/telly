@@ -4,3 +4,6 @@ test/results/*.ts
 test/data/test.ts
 rust/target/
 target/
+.last-image-rust
+__pycache__/
+test/results/*/.cache/

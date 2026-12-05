@@ -12,10 +12,10 @@ cd "$(dirname "$0")"
 
 TELLY_VERSION=1.1.0.8
 TELLY_COMMIT=6208fd136453a8584ec60c034bc4a65b6823a185
-GO_VERSION=1.27.4
-ALPINE_VERSION=3.25.0
-GO_IMAGE="golang:${GO_VERSION}-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280"
-RUNTIME_IMAGE="alpine:${ALPINE_VERSION}@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc"
+# Versionen aus den FROM-Zeilen (einzige Quelle, von Dependabot gepflegt)
+GO_VERSION=$(sed -n 's/^FROM golang:\([0-9.]*\)-alpine.*/\1/p' Dockerfile)
+ALPINE_VERSION=$(sed -n 's/^FROM alpine:\([0-9.]*\)@.*/\1/p' Dockerfile)
+[[ -n "$GO_VERSION" && -n "$ALPINE_VERSION" ]] || { echo "Versionen nicht aus Dockerfile lesbar" >&2; exit 1; }
 REVISION="${REVISION:-1}"
 IMAGE_REPO="${IMAGE_REPO:-localhost/tellytv}"
 TAG="${TELLY_VERSION}-g${TELLY_COMMIT:0:7}-go${GO_VERSION}-alpine${ALPINE_VERSION}-r${REVISION}"
@@ -34,8 +34,6 @@ docker buildx build \
   --load \
   --provenance=false \
   --platform linux/amd64 \
-  --build-arg GO_IMAGE="$GO_IMAGE" \
-  --build-arg RUNTIME_IMAGE="$RUNTIME_IMAGE" \
   --build-arg TELLY_COMMIT="$TELLY_COMMIT" \
   --build-arg SOURCE_DATE_EPOCH \
   --label org.opencontainers.image.source=https://github.com/tellytv/telly \

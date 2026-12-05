@@ -31,9 +31,11 @@ deploy() { # deploy <label> <image> [sec]
 check() { # check <label> -> Probes gruen, Restarts 0
   local p; p=$(pod)
   local st; st=$($K get pod "$p" -o jsonpath='ready={.status.containerStatuses[0].ready} started={.status.containerStatuses[0].started} restarts={.status.containerStatuses[0].restartCount}')
-  local unhealthy; unhealthy=$($K get events --field-selector involvedObject.name="$p",reason=Unhealthy -o name | wc -l)
-  echo "$1: $st unhealthy_events=$unhealthy"
-  [[ "$st" == "ready=true started=true restarts=0" && $unhealthy -eq 0 ]] && pass "$1: Startup/Readiness/Liveness gruen, Restarts 0" || fail "$1: $st unhealthy=$unhealthy"
+  local ev; ev=$($K get events --field-selector involvedObject.name="$p",reason=Unhealthy -o jsonpath='{range .items[*]}{.message}{"\n"}{end}')
+  local startup live; startup=$(grep -c '^Startup probe failed' <<<"$ev" || true); live=$(grep -cE '^(Liveness|Readiness) probe failed' <<<"$ev" || true)
+  echo "$1: $st startup_probe_failures=$startup liveness_readiness_failures=$live"
+  # Startup-Probe-Fehlschlaege vor dem Lauschen sind vorgesehen (failureThreshold), nur ausweisen
+  [[ "$st" == "ready=true started=true restarts=0" && $live -eq 0 ]] && pass "$1: Startup/Readiness/Liveness gruen, Restarts 0" || fail "$1: $st live/ready-Fehler=$live"
 }
 resources() { # Kubelet-Summary-API (Quelle von kubectl top) + cgroup-Werte aus dem Container
   local p; p=$(pod)

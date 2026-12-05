@@ -39,6 +39,16 @@ sys.exit(1 if new else 0)
 PY
 [[ ${PIPESTATUS[0]} -eq 0 ]] && pass "trivy: neues Image ohne HIGH/CRITICAL" || fail "trivy: neues Image hat HIGH/CRITICAL"
 
+if [[ "${IMPL:-go}" == rust ]]; then
+echo "===== cargo audit (Cargo.lock, RustSec Advisory DB)"
+RUST_IMAGE="${RUST_IMAGE:-rust:1.100.1-alpine3.24}"
+CA="(test -x /tools/bin/cargo-audit || cargo install --locked --root /tools cargo-audit@0.23.0 >/dev/null 2>&1) && export PATH=/tools/bin:\$PATH && cargo audit --version && cd /src && cargo audit --deny warnings"
+docker run --rm "${PROXY_ARGS[@]}" -v "$ROOT_DIR/rust/app:/src:ro" -v "$CACHE/cargo:/usr/local/cargo/registry" -v "$CACHE/cargo-tools:/tools" "$RUST_IMAGE" \
+  sh -c "apk add -q musl-dev >/dev/null; $CA" 2>&1 | tee "$RESULTS/cargo-audit.txt"
+[[ ${PIPESTATUS[0]} -eq 0 ]] && pass "cargo audit: keine Advisories (inkl. unmaintained/yanked)" || fail "cargo audit"
+echo "===== unsafe-Code"
+grep -q '^#!\[forbid(unsafe_code)\]' "$ROOT_DIR/rust/app/src/main.rs" && pass "forbid(unsafe_code) gesetzt" || fail "unsafe nicht verboten"
+else
 echo "===== govulncheck (Quellcode, gepatcht wie im Dockerfile)"
 SRC="$CACHE/src"; rm -rf "$SRC"
 git clone -q https://github.com/tellytv/telly.git "$SRC" && git -C "$SRC" checkout -q 6208fd136453a8584ec60c034bc4a65b6823a185
@@ -54,6 +64,7 @@ docker run --rm "${PROXY_ARGS[@]}" -v "$CACHE/telly-new:/telly-bin:ro" -v "$CACH
   sh -c "go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 >/dev/null 2>&1 && govulncheck -mode=binary /telly-bin" 2>&1 | tee "$RESULTS/govulncheck-binary.txt"
 grep -q "No vulnerabilities found" "$RESULTS/govulncheck-binary.txt" && pass "govulncheck Binary: keine Schwachstellen" || fail "govulncheck Binary"
 
+fi
 echo "===== non-root"
 echo "Image USER: '$(docker inspect -f '{{.Config.User}}' "$NEW_IMAGE")' (ref: '$(docker inspect -f '{{.Config.User}}' "$REF_IMAGE")')"
 start_telly sec-new "$NEW_IMAGE" 26079 telly.config.toml --read-only --cap-drop ALL --security-opt no-new-privileges
@@ -77,5 +88,5 @@ res=$(docker run --rm --network "$NET" curlimages/curl:latest -s -o /dev/null -w
 echo "ffmpeg-Stream read-only: $res"
 [[ $res == "200 "* && ${res#* } -gt 100000 ]] && pass "read-only Root-FS: ffmpeg-Stream ok" || fail "read-only + ffmpeg"
 rmc sec-ff streamsrv
-rm -rf "$SRC" "$CACHE/telly-new"
+[[ -n "${SRC:-}" ]] && rm -rf -- "$SRC"; rm -f -- "$CACHE/telly-new"
 exit $FAILED

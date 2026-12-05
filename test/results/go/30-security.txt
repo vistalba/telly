@@ -1,8 +1,4 @@
 ===== trivy (HIGH,CRITICAL)
-Unable to find image 'aquasec/trivy:0.77.0' locally
-0.77.0: Pulling from aquasec/trivy
-Digest: sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-Status: Downloaded newer image for aquasec/trivy:0.77.0
 Version: 0.77.0
 ref: OS=alpine 3.15.0  HIGH=121 CRITICAL=17  alpine/CRITICAL=10, alpine/HIGH=35, gobinary/CRITICAL=7, gobinary/HIGH=86
 new: OS=alpine 3.25.0  HIGH=0 CRITICAL=0  

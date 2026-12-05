@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Differential-Vergleich zweier Telly-Instanzen. Vergleicht Status, Header (ohne Date) und Body byte-genau.
-Normalisierung: nur Date-Header (Zeitstempel)."""
+"""Differential-Vergleich zweier Telly-Instanzen. Vergleicht Status, Header und Body byte-genau.
+Normalisierung: Date und Last-Modified (Zeitstempel, in Go = Anfragezeit) werden ignoriert,
+die zufaellige multipart-Boundary wird vereinheitlicht. --extended: zusaetzliche Randfaelle."""
 import sys, json, http.client
 REF = ("127.0.0.1", int(sys.argv[1])); NEW = ("127.0.0.1", int(sys.argv[2]))
 CASES = [
@@ -16,11 +17,42 @@ CASES = [
     ("HEAD", "/discover.json", {}), ("GET", "/manage/", {}), ("GET", "/manage/index.html", {}),
     ("GET", "/doesnotexist", {}), ("GET", "/lineup.json/", {}),
 ]
-IGNORE_HDR = {"date"}
+EXTENDED = [
+    ("GET", "/auto/v7", {}), ("GET", "/auto/v10001", {}), ("GET", "/auto/v10002", {}), ("GET", "/auto/v", {}),
+    ("GET", "/auto/+10000", {}), ("GET", "/auto/v-0", {}), ("GET", "/auto/v%31", {}), ("GET", "/auto/", {}),
+    ("GET", "/auto", {}), ("GET", "/auto/v1/", {}), ("GET", "/auto/v10000/x", {}), ("GET", "/auto/v10000?y=.xml", {}),
+    ("POST", "/lineup.post/", {}), ("GET", "/epg.xml/", {}), ("GET", "/lineup.json/?q=1", {}), ("GET", "//", {}),
+    ("GET", "/discover.json//", {}), ("GET", "/LINEUP.JSON", {}), ("GET", "//lineup.json", {}),
+    ("POST", "/doesnotexist", {}), ("POST", "/discover.json", {}), ("PUT", "/lineup.json", {}),
+    ("GET", "/lineup.xml?x=1", {}), ("GET", "/lineup.json?a.xml", {}), ("GET", "/metrics/", {}),
+    ("GET", "/manage", {}), ("HEAD", "/manage/", {}), ("GET", "/manage/favicon.ico", {}),
+    ("GET", "/manage/styles.css", {}), ("GET", "/manage/main.js", {}), ("GET", "/manage/polyfills.js", {}),
+    ("GET", "/manage/runtime.js", {}), ("GET", "/manage/3rdpartylicenses.txt", {}),
+    ("GET", "/manage/assets/logo.svg", {}), ("GET", "/manage/assets", {}), ("GET", "/manage/assets/", {}),
+    ("GET", "/manage/assets/x/", {}), ("GET", "/manage/nope", {}), ("GET", "/manage/x/", {}),
+    ("GET", "/manage//index.html", {}), ("GET", "/manage/../main.go", {}), ("GET", "/manage/%2e%2e/x", {}),
+    ("GET", "/manage/index.html/", {}), ("GET", "/manage/main.js", {"Range": "bytes=0-9"}),
+    ("GET", "/manage/main.js", {"Range": "bytes=-5"}), ("GET", "/manage/main.js", {"Range": "bytes=999999-"}),
+    ("GET", "/manage/main.js", {"Range": "bytes=abc"}), ("GET", "/manage/main.js", {"Range": "bytes=0-1,5-6"}),
+    ("GET", "/manage/main.js", {"If-Modified-Since": "Mon, 01 Jan 2035 00:00:00 GMT"}),
+    ("GET", "/manage/main.js", {"If-Modified-Since": "Mon, 01 Jan 2001 00:00:00 GMT"}),
+    ("GET", "/manage/main.js", {"If-None-Match": "*"}), ("GET", "/manage/main.js", {"If-Match": "\"x\""}),
+    ("HEAD", "/manage/main.js", {}), ("HEAD", "/manage", {}), ("HEAD", "/doesnotexist", {"Origin": "http://x"}),
+    ("OPTIONS", "/nope", {"Origin": "http://x"}), ("OPTIONS", "/discover.json", {}),
+    ("GET", "/debug.json/", {}), ("GET", "/lineup.json", {"Connection": "close"}),
+    ("GET", "/doesnotexist", {"Origin": "http://x"}), ("GET", "/epg.xml", {"Origin": "http://x"}),
+]
+if len(sys.argv) > 3 and sys.argv[3] == "--extended":
+    CASES = CASES + EXTENDED
+IGNORE_HDR = {"date", "last-modified"}
+import re
+def norm_body(b):
+    # multipart/byteranges: zufaellige Boundary (auch in Go zufaellig) vereinheitlichen
+    return re.sub(rb"[0-9a-f]{60}", b"<BOUNDARY>", b)
 from epgcanon import canon as canon_epg
 def fetch(host, m, p, h):
     c = http.client.HTTPConnection(*host, timeout=10); c.request(m, p, headers=h); r = c.getresponse()
-    body = r.read(); hdr = sorted((k.lower(), v) for k, v in r.getheaders() if k.lower() not in IGNORE_HDR)
+    body = norm_body(r.read()); hdr = sorted((k.lower(), norm_body(v.encode()).decode()) for k, v in r.getheaders() if k.lower() not in IGNORE_HDR)
     return r.status, hdr, body
 failed = 0; out = []
 for m, p, h in CASES:

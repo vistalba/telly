@@ -3,7 +3,7 @@ set -euo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 DATA="$TEST_DIR/data"
-RESULTS="$TEST_DIR/results"
+RESULTS="${RESULTS:-$TEST_DIR/results}"
 mkdir -p "$RESULTS"
 REF_IMAGE="${REF_IMAGE:-docker.io/simonfr/tellytv:latest}"
 NEW_IMAGE="${NEW_IMAGE:-$(cat "$ROOT_DIR/.last-image" 2>/dev/null || true)}"

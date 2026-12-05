@@ -1,0 +1,9 @@
+# Dependabot: Basis-Images und Go-Module
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: gomod
+    directory: /overlay
+    schedule: { interval: weekly }

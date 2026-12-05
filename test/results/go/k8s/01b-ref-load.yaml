@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: telly
-        image: localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1
+        image: docker.io/simonfr/tellytv:latest
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6077
@@ -43,16 +43,6 @@ spec:
         resources:
           requests: {cpu: 10m, memory: 16Mi}
           limits: {cpu: 50m, memory: 64Mi}
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 65532
-            runAsGroup: 65532
-            readOnlyRootFilesystem: true
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
       volumes:
       - name: media
         configMap: {name: telly-media}
