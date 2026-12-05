@@ -1,0 +1,1 @@
+ohne -L: http=301 location=http://streamsrv:8000/stream1.ts

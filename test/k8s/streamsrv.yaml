@@ -1,0 +1,27 @@
+# Test-Stream-Server im Cluster (synthetischer TS-Stream), damit /auto/v<N> im Cluster abspielbar ist
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: streamsrv}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: streamsrv}}
+  template:
+    metadata: {labels: {app: streamsrv}}
+    spec:
+      containers:
+      - name: streamsrv
+        image: python:3.14-alpine3.23
+        imagePullPolicy: IfNotPresent
+        command: ["python3", "-u", "/data/streamserver.py"]
+        env: [{name: RATE, value: "1048576"}]
+        volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+      - name: data
+        configMap: {name: streamsrv-data}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: streamsrv}
+spec:
+  selector: {app: streamsrv}
+  ports: [{port: 8000, targetPort: 8000}]

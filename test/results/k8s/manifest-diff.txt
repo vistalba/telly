@@ -1,0 +1,8 @@
+1c1
+< # Nachbau des bestehenden Deployments (Angaben aus dem Auftrag). Platzhalter docker.io/simonfr/tellytv:latest wird vom Test ersetzt.
+---
+> # Nachbau des bestehenden Deployments (Angaben aus dem Auftrag). Platzhalter localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1 wird vom Test ersetzt.
+18c18
+<         image: docker.io/simonfr/tellytv:latest
+---
+>         image: localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1

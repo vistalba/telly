@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="ch1.test" tvg-name="Test Eins" tvg-logo="http://streamsrv:8000/logo1.png" group-title="News",Test Eins HD
+http://streamsrv:8000/stream1.ts
+#EXTINF:-1 tvg-id="ch2.test" tvg-name="Test Zwei" tvg-logo="http://streamsrv:8000/logo2.png" group-title="News",Test Zwei HD
+http://streamsrv:8000/stream2.ts
+#EXTINF:-1 tvg-id="ch3.test" tvg-name="Test Drei" group-title="Sport",Test Drei
+http://streamsrv:8000/stream3.ts
+#EXTINF:-1 tvg-id="ch4.test" tvg-name="Test Vier" tvg-chno="42" group-title="Sport",Test Vier
+http://streamsrv:8000/stream4.ts
+#EXTINF:-1 tvg-id="ch5.test" tvg-name="Test Fuenf" group-title="Film",Test Fünf Ümlaut
+http://streamsrv:8000/stream5.ts
+#EXTINF:-1 tvg-id="ch6.test" tvg-name="Test Sechs" group-title="Film",Test Sechs
+http://streamsrv:8000/stream6.ts

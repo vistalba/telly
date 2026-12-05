@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/envcompat.go	2026-12-05 17:21:55.969165293 +0000
+@@ -0,0 +1,32 @@
++package main
++
++// telly-image patch: opt-in mapping of underscore style TELLY_* variables.
++// Upstream calls viper.AutomaticEnv() without a key replacer, so a key like
++// "iptv.playlist" is looked up as TELLY_IPTV.PLAYLIST and TELLY_IPTV_PLAYLIST
++// is ignored. The reference image behaves the same way, therefore this mapping
++// is only active when TELLY_ENV_COMPAT=true is set.
++
++import (
++	"os"
++	"strings"
++
++	"github.com/spf13/viper"
++)
++
++var envCompatAliases = map[string]string{
++	"TELLY_DISCOVERY_FRIENDLYNAME": "discovery.device-friendly-name",
++	"TELLY_DISCOVERY_DEVICEID":     "discovery.device-id",
++}
++
++func applyEnvCompat() {
++	if os.Getenv("TELLY_ENV_COMPAT") != "true" {
++		return
++	}
++	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
++	for env, key := range envCompatAliases {
++		if val, ok := os.LookupEnv(env); ok {
++			viper.Set(key, val)
++		}
++	}
++	log.Infoln("TELLY_ENV_COMPAT=true: underscore style TELLY_* environment variables are active")
++}

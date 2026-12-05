@@ -1,0 +1,14 @@
+== A) Deployment-ENVs (underscore), keine Config
+ref: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077
+new: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077
+PASS: A: Verhalten identisch (ENVs wirken in beiden Images nicht)
+== B) Gleiche Werte mit viper-Schreibweise (Punkt/Bindestrich) als Beweis fuer die Ursache
+ref: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
+new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
+PASS: B: identisch, viper liest TELLY_<key> ohne Key-Replacer
+== C) Neues Image mit Opt-in TELLY_ENV_COMPAT=true (nicht Default)
+new+compat: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=172.19.0.2:6077 (Container-IP 172.19.0.2, 'telly' loest auf diese IP auf)
+level=info msg="TELLY_ENV_COMPAT=true: underscore style TELLY_* environment variables are active"
+level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+Hinweis: TELLY_WEB_LISTEN_ADDRESS=telly:6077 bindet nur auf die IP, auf die 'telly' aufloest (nicht 0.0.0.0, nicht Loopback).
+PASS: C: Opt-in setzt alle 6 ENVs um

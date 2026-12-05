@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv date="20261205" source-info-name="Testquelle" generator-info-name="testdata" generator-info-url="http://example.invalid">
+  <channel id="ch1.test">
+    <display-name lang="de">Test Eins HD</display-name>
+    <display-name>1</display-name>
+    <icon src="http://streamsrv:8000/logo1.png" width="100" height="50"/>
+    <url>http://example.invalid/ch1</url>
+  </channel>
+  <channel id="ch2.test"><display-name>Zwei &amp; Co</display-name><lcn>7</lcn></channel>
+  <channel id="ch3.test"><display-name>Sport Drei</display-name><icon src="http://example.invalid/other.png"/></channel>
+  <channel id="ch5.test"><display-name>Fünf</display-name></channel>
+  <channel id="ch9.test"><display-name>Neun</display-name></channel>
+  <channel id="unused.test"><display-name>Unbenutzt</display-name></channel>
+  <programme start="20261205200000 +0000" stop="20261205210000 +0000" channel="ch1.test">
+    <title lang="de">Tagesschau &lt;Test&gt;</title>
+    <title lang="en">News</title>
+    <sub-title lang="de">Ausgabe 20 Uhr</sub-title>
+    <desc lang="de">Beschreibung mit "Zitat" &amp; Ümlaut</desc>
+    <credits><director>Regie Eins</director><actor role="Anchor">Sprecher A</actor><actor>Sprecher B</actor><presenter>P</presenter></credits>
+    <date>20261205</date>
+    <category lang="de">News</category>
+    <keyword>info</keyword>
+    <language>de</language>
+    <orig-language>en</orig-language>
+    <length units="minutes">60</length>
+    <icon src="http://example.invalid/p1.png"/>
+    <url>http://example.invalid/p1</url>
+    <country>CH</country>
+    <episode-num system="xmltv_ns">0.4.0/1</episode-num>
+    <episode-num system="onscreen">S01E05</episode-num>
+    <video><present>yes</present><colour>yes</colour><aspect>16:9</aspect><quality>HDTV</quality></video>
+    <audio><stereo>stereo</stereo></audio>
+    <previously-shown start="20261101000000 +0000" channel="ch1.test"/>
+    <premiere lang="de">Erstausstrahlung</premiere>
+    <new/>
+    <subtitles type="teletext"><language>de</language></subtitles>
+    <rating system="FSK"><value>12</value><icon src="http://example.invalid/fsk12.png"/></rating>
+    <star-rating><value>4/5</value></star-rating>
+    <review type="text" source="Test" reviewer="R" lang="de">Gut</review>
+  </programme>
+  <programme start="20261205210000 +0100" stop="20261205223000 +0100" channel="ch2.test" id="p2" clumpidx="0/1">
+    <title lang="de">Film Test</title>
+    <date>2019</date>
+    <category lang="de">Movie</category>
+    <episode-num system="dd_progid">MV00123456.0000</episode-num>
+  </programme>
+  <programme start="20261206060000 +0000" stop="20261206070000 +0000" channel="ch3.test">
+    <title>Sport Test</title>
+    <date>2020|2021</date>
+    <episode-num system="dd_progid">EP01234567.0089</episode-num>
+  </programme>
+  <programme start="20261206080000 +0000" channel="ch3.test">
+    <title>Ohne Stop</title>
+    <episode-num system="dd_progid">SH01234567.0000</episode-num>
+    <date>20260101</date>
+  </programme>
+  <programme start="20261206090000 -0230" stop="20261206100000 +1400" channel="ch5.test">
+    <title>Zeitzonen</title><last-chance>Letzte</last-chance>
+  </programme>
+  <programme start="20261206090000 +0000" stop="20261206100000 +0000" channel="unused.test"><title>Unbenutzt</title></programme>
+</tv>

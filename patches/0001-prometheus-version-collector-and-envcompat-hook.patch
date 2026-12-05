@@ -1,0 +1,21 @@
+--- a/main.go	2026-12-05 17:18:41.870228182 +0000
++++ b/main.go	2026-12-05 17:21:55.991874859 +0000
+@@ -10,6 +10,7 @@
+ 	"strings"
+ 
+ 	"github.com/prometheus/client_golang/prometheus"
++	versioncollector "github.com/prometheus/client_golang/prometheus/collectors/version"
+ 	"github.com/prometheus/common/version"
+ 	"github.com/sirupsen/logrus"
+ 	flag "github.com/spf13/pflag"
+@@ -140,7 +141,9 @@
+ 		}
+ 	}
+ 
+-	prometheus.MustRegister(version.NewCollector("telly"), exposedChannels)
++	applyEnvCompat()
++
++	prometheus.MustRegister(versioncollector.NewCollector("telly"), exposedChannels)
+ 
+ 	level, parseLevelErr := logrus.ParseLevel(viper.GetString("log.level"))
+ 	if parseLevelErr != nil {

@@ -1,0 +1,21 @@
+#EXTM3U x-tvg-url="http://example.invalid/epg.xml"
+#EXTINF:-1 tvg-id="ch1.test" tvg-name="Test Eins" tvg-logo="http://streamsrv:8000/logo1.png" group-title="News",Test Eins HD
+http://streamsrv:8000/stream1.ts
+#EXTINF:0 tvg-id="ch2.test" tvg-chno="7" tvg-logo="http://streamsrv:8000/logo2.png" group-title="News",Zwei & <Sonder> "Zeichen" 4K
+http://streamsrv:8000/stream2.ts
+#EXTINF:-1 tvg-id="ch3.test" tvg-chno="abc" group-title="Sport",Sport Drei hd
+http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1
+#EXTINF:-1 tvg-id="nomatch" tvg-chno="42" group-title="Sport",Vier ohne EPG
+http://streamsrv:8000/stream4.ts
+
+#EXTINF:120.5 tvg-id="ch5.test" group-title="Film" tvg-logo="",Fünf Ümlaut 日本語 🎬
+udp://239.1.2.3:1234
+#EXTINF:-1 tvg-ID="CH6.test" Tvg-Logo="http://streamsrv:8000/logo6.png",Sechs, mit Komma
+rtmp://streamsrv/live/stream6
+#EXTINF:-1,Sieben ohne Tags
+http://streamsrv:8000/stream7.ts
+#EXTVLCOPT:http-user-agent=Test
+#EXTINF:-1 tvg-chno="7" tvg-id="ch2.test",Doppelte Nummer 7
+http://streamsrv:8000/stream8.ts
+#EXTINF:-1 tvg-id="ch9.test" tvg-chno="0",Null Nummer
+http://streamsrv:8000/stream9.ts
