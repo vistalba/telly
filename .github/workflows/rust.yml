@@ -1,0 +1,39 @@
+# CI fuer den Rust-Port: prueft auch jeden Dependabot-PR.
+name: rust
+on:
+  push:
+    paths: [rust/**, .github/workflows/rust.yml]
+  pull_request:
+    paths: [rust/**, .github/workflows/rust.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/app
+    steps:
+      - uses: actions/checkout@v6
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --release --all-targets -- -D warnings
+      - run: cargo test --locked --release
+      - name: cargo audit
+        run: cargo install --locked cargo-audit && cargo audit --deny warnings
+  image:
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 1 }
+      - run: bash rust/build.sh
+      - name: Smoke-Test
+        run: |
+          img=$(cat .last-image-rust)
+          docker run --rm "$img" --version
+          docker run -d --name t -p 6077:6077 \
+            -v "$PWD/test/data:/media:ro" "$img" --iptv.playlist=/media/list.m3u --web.listen-address=:6077
+          for i in $(seq 20); do curl -fsS http://127.0.0.1:6077/lineup.json && break; sleep 1; done
+          curl -fsS http://127.0.0.1:6077/discover.json

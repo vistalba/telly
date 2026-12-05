@@ -1,9 +1,21 @@
-# Dependabot: Basis-Images und Go-Module
+# Dependabot: Rust-Crates, Basis-Images (Go- und Rust-Variante), GitHub Actions
 version: 2
 updates:
+  - package-ecosystem: cargo
+    directory: /rust/app
+    schedule: { interval: weekly }
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /rust
+    schedule: { interval: weekly }
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: gomod
     directory: /overlay
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
     schedule: { interval: weekly }

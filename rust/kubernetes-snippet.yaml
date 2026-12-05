@@ -1,0 +1,18 @@
+# Einzige Pflicht-Aenderung im bestehenden Deployment:
+spec:
+  template:
+    spec:
+      containers:
+      - name: telly
+        image: <REGISTRY>/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3
+        # Optional (getestet, auch mit dem alten Image rollback-faehig, da UID explizit gesetzt):
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          runAsGroup: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault

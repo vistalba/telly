@@ -1,0 +1,96 @@
+docker.io/curlimages/curl                       latest                                             08dd542089215       10.9MB
+docker.io/library/python                        3.14-alpine3.23                                    703175c9c55ea       17.8MB
+docker.io/simonfr/tellytv                       latest                                             8317ec98f89f1       39.5MB
+localhost/tellytv                               1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1          b8eceb93fb795       68.9MB
+localhost/tellytv                               1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3   3e6fc047a1526       61.3MB
+
+===== 01-original-ref: docker.io/simonfr/tellytv:latest 
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-5dd7d4c7c9-cjgr9 Image: docker.io/simonfr/tellytv:latest
+01-original-ref: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
+PASS: 01-original-ref: Startup/Readiness/Liveness gruen, Restarts 0
+
+===== 02-new: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3 
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-56c7bd4b45-c6ddz Image: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3
+--- Manifest-Diff Original -> Neu (nur image: darf abweichen):
+18c18
+<         image: docker.io/simonfr/tellytv:latest
+---
+>         image: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3
+PASS: Manifest unterscheidet sich nur in image:
+--- Abspielen im Cluster (Plex-Pfad /auto/v10000):
+http=200 bytes=616828 redirects=1
+24e985e104d67617a14dd9b079a056cd7fedbde1855932b195fbbd531579cbf9
+PASS: Stream im Cluster abspielbar, byte-identisch
+--- Soak 300s mit Last
+t=60s restarts=0 ready=true
+    kubelet stats: cpu=1.33m workingSet=1.8Mi rss=1.5Mi
+    cgroup: mem_limit=64Mi mem_usage=2Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 125 nr_throttled 2 throttled_time 89906294 nr_bursts 0 burst_time 0 
+t=120s restarts=0 ready=true
+    kubelet stats: cpu=1.53m workingSet=2.7Mi rss=1.5Mi
+    cgroup: mem_limit=64Mi mem_usage=3Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 235 nr_throttled 4 throttled_time 148286680 nr_bursts 0 burst_time 0 
+t=180s restarts=0 ready=true
+    kubelet stats: cpu=1.62m workingSet=2.4Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=2Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 348 nr_throttled 4 throttled_time 148286680 nr_bursts 0 burst_time 0 
+t=240s restarts=0 ready=true
+    kubelet stats: cpu=1.59m workingSet=1.9Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=3Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 474 nr_throttled 6 throttled_time 177200360 nr_bursts 0 burst_time 0 
+t=300s restarts=0 ready=true
+    kubelet stats: cpu=1.45m workingSet=2.2Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=3Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 573 nr_throttled 7 throttled_time 183152076 nr_bursts 0 burst_time 0 
+Lastgenerator: requests_ok=970 errors=0
+02-new nach 300s: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
+PASS: 02-new nach 300s: Startup/Readiness/Liveness gruen, Restarts 0
+kubelet stats: cpu=1.45m workingSet=2.2Mi rss=1.6Mi
+cgroup: mem_limit=64Mi mem_usage=2Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 576 nr_throttled 8 throttled_time 201405685 nr_bursts 0 burst_time 0 
+PASS: Speicher-Peak 5Mi < 64Mi Limit, keine OOM-Kills
+--- Vergleich: Referenz-Image unter gleicher Last (60s)
+
+===== 01b-ref-load: docker.io/simonfr/tellytv:latest 
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-5dd7d4c7c9-hl6k4 Image: docker.io/simonfr/tellytv:latest
+kubelet stats: cpu=2.71m workingSet=6.7Mi rss=5.8Mi
+cgroup: mem_limit=64Mi mem_usage=7Mi mem_peak=7Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 143 nr_throttled 5 throttled_time 402092850 nr_bursts 0 burst_time 0 
+
+===== 03-new-securitycontext: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3 sec
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-7b984c7f89-j2kzq Image: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3
+03-new-securitycontext: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
+PASS: 03-new-securitycontext: Startup/Readiness/Liveness gruen, Restarts 0
+http=200 bytes=616828 redirects=1
+24e985e104d67617a14dd9b079a056cd7fedbde1855932b195fbbd531579cbf9
+uid=65532(telly) gid=65532(telly) groups=65532(telly)
+touch: /x: Read-only file system
+
+===== 04-rollback-ref: docker.io/simonfr/tellytv:latest 
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-5dd7d4c7c9-ls2lp Image: docker.io/simonfr/tellytv:latest
+04-rollback-ref (Original-Manifest): ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
+PASS: 04-rollback-ref (Original-Manifest): Startup/Readiness/Liveness gruen, Restarts 0
+
+===== 05-rollback-ref-securitycontext: docker.io/simonfr/tellytv:latest sec
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-5b9cd5db95-c7xxp Image: docker.io/simonfr/tellytv:latest
+05-rollback-ref mit securityContext: ready=true started=true restarts=0 startup_probe_failures=1 liveness_readiness_failures=0
+PASS: 05-rollback-ref mit securityContext: Startup/Readiness/Liveness gruen, Restarts 0
+
+===== 06-forward-new: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3 
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
+deployment "telly" successfully rolled out
+Pod: telly-56c7bd4b45-lj4wt Image: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3
+06-erneut neues Image: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
+PASS: 06-erneut neues Image: Startup/Readiness/Liveness gruen, Restarts 0
