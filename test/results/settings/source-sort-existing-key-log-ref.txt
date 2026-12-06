@@ -1,0 +1,14 @@
+level=info msg="telly is preparing to go live (version=, branch=, revision=)"
+level=info msg="Loading M3U from /media/full/list.m3u"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is udp://239.1.2.3:1234"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream7.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream8.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream9.ts"
+level=info msg="Loading XMLTV from /media/full/epg.xml"
+level=panic msg="the provided sort key (group-title) doesn't exist in the M3U!"
+panic: (*logrus.Entry) 0xADDR
+

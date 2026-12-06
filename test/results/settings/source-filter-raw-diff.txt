@@ -1,0 +1,28 @@
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
+IDENT  GET     /lineup.json                     status=200/200 bytes=92/92
+IDENT  GET     /lineup.xml                      status=200/200 bytes=215/215
+IDENT  GET     /device.xml                      status=200/200 bytes=434/434
+IDENT  GET     /                                status=200/200 bytes=434/434
+IDENT  GET     /epg.xml                         status=200/200 bytes=552/552
+IDENT  GET     /debug.json                      status=200/200 bytes=376/376
+IDENT  GET     /auto/v10000                     status=404/404 bytes=0/0
+IDENT  GET     /auto/v42                        status=404/404 bytes=0/0
+IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
+IDENT  GET     /auto/vabc                       status=400/400 bytes=0/0
+IDENT  POST    /lineup.post?scan=start          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=abort          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=foo            status=400/400 bytes=31/31
+IDENT  POST    /lineup.post                     status=400/400 bytes=28/28
+IDENT  GET     /lineup.json                     status=200/200 bytes=92/92
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  OPTIONS /discover.json                   status=200/200 bytes=0/0
+IDENT  HEAD    /discover.json                   status=404/404 bytes=0/0
+IDENT  GET     /manage/                         status=200/200 bytes=513/513
+IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
+IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
+IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
+IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+cases: 24, identical: 24, different: 0
+IDENT /auto/v7 (301, 'http://streamsrv:8000/stream8.ts') (301, 'http://streamsrv:8000/stream8.ts')
+channels ref=1 new=1

@@ -11,7 +11,7 @@ CASES = [
     ("GET", "/auto/v99999", {}), ("GET", "/auto/vabc", {}),
     ("POST", "/lineup.post?scan=start", {}), ("POST", "/lineup.post?scan=abort", {}),
     ("POST", "/lineup.post?scan=foo", {}), ("POST", "/lineup.post", {}),
-    ("GET", "/lineup.json", {}),  # nach Rescan nochmals
+    ("GET", "/lineup.json", {}),  # again after the rescan
     ("GET", "/discover.json", {"Origin": "http://plex.example"}),
     ("OPTIONS", "/discover.json", {"Origin": "http://plex.example", "Access-Control-Request-Method": "GET"}),
     ("HEAD", "/discover.json", {}), ("GET", "/manage/", {}), ("GET", "/manage/index.html", {}),
@@ -47,7 +47,7 @@ if len(sys.argv) > 3 and sys.argv[3] == "--extended":
 IGNORE_HDR = {"date", "last-modified"}
 import re
 def norm_body(b):
-    # multipart/byteranges: zufaellige Boundary (auch in Go zufaellig) vereinheitlichen
+    # multipart/byteranges: unify the random boundary (random in Go as well)
     return re.sub(rb"[0-9a-f]{60}", b"<BOUNDARY>", b)
 from epgcanon import canon as canon_epg
 def fetch(host, m, p, h):
@@ -69,6 +69,6 @@ for m, p, h in CASES:
             out.append(f"    header ref: {a[1]}"); out.append(f"    header new: {b[1]}")
         if a[2] != b[2]:
             out.append(f"    body ref: {a[2][:300]!r}"); out.append(f"    body new: {b[2][:300]!r}")
-print("\n".join(out)); print("IDENT* = identical after sorting the <programme> elements (the order is random in the reference already)")
+print("\n".join(out)); print("IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)")
 print(f"cases: {len(CASES)}, identical: {len(CASES)-failed}, different: {failed}")
 sys.exit(1 if failed else 0)

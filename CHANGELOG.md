@@ -17,6 +17,8 @@ First release with its own version number. Before, images were tagged after tell
 * SBOM and provenance attestations, GitHub artifact attestation, trivy results in code scanning.
 * Weekly rebuild of `:latest`; mirror of the reference image for the drop-in tests.
 * `cargo deny` (advisories, licenses, sources), `rust-toolchain.toml`, `SECURITY.md`.
+* `docs/CONFIGURATION.md`: reference of every setting, independent of the upstream docs.
+* `test/15-settings.sh`: every setting and its environment variable compared against the reference image.
 
 ### Fixed
 * `--log.requests` and `log.requests = true` log HTTP requests. telly 1.1.0.8 read a key that

@@ -23,7 +23,7 @@ User documentation: [`README.md`](README.md). This file is for developers and co
 | `frontend/` | prebuilt web UI of telly 1.1.0.8 (served under `/manage/`) |
 | `test/` | differential tests against the reference image (`make quick`, `make test`, `make perf`) |
 | `examples/` | Kubernetes and config examples |
-| `docs/` | decisions (ADR), test report, mapping, glossary |
+| `docs/` | configuration reference, decisions (ADR), test report, mapping, glossary |
 
 ## Rules
 

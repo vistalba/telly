@@ -68,9 +68,9 @@ def api_cases():
            req(b"GET", b"/lineup_status.json"), req(b"GET", b"/device.xml", extra=CLOSE)]
     cases.append(("keep-alive sequence (6 requests, one connection)", [b"".join(seq[:1])] + seq[1:]))
     cases.append(("pipelining (6 requests in one packet)", [b"".join(seq)]))
-    cases.append(("Host als Name", [req(b"GET", b"/discover.json", host=b"telly:6077", extra=CLOSE)]))
+    cases.append(("Host as name", [req(b"GET", b"/discover.json", host=b"telly:6077", extra=CLOSE)]))
     cases.append(("without User-Agent", [req(b"GET", b"/lineup.json", ua=None, extra=CLOSE)]))
-    cases.append(("Keep-Alive explizit", [req(b"GET", b"/discover.json", extra=(b"Connection: keep-alive",)),
+    cases.append(("Keep-Alive explicit", [req(b"GET", b"/discover.json", extra=(b"Connection: keep-alive",)),
                                           req(b"GET", b"/lineup.json", extra=CLOSE)]))
     return cases
 
@@ -106,7 +106,7 @@ def proto_cases():
         ("Expect unknown", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nExpect: foo\r\n\r\n"]),
         ("POST with body, keep-alive", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhello",
                                        req(b"GET", b"/lineup_status.json", extra=CLOSE)]),
-        ("POST chunked Body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+        ("POST chunked body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
                                req(b"GET", b"/lineup_status.json", extra=CLOSE)]),
         ("POST chunked broken", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"]),
         ("POST body large", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 300000\r\n\r\n" + b"x" * 300000]),

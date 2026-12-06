@@ -16,9 +16,9 @@ IDENT  GET /device.xml curl/1.1 close  (553 bytes)
 IDENT  GET /device.xml curl/1.1 plex-header close  (553 bytes)
 IDENT  GET /device.xml HTTP/1.0  (534 bytes)
 IDENT  HEAD /device.xml close  (105 bytes)
-IDENT  GET /epg.xml curl/1.1 close  (1256 bytes)
-IDENT  GET /epg.xml curl/1.1 plex-header close  (1256 bytes)
-IDENT  GET /epg.xml HTTP/1.0  (1237 bytes)
+IDENT* GET /epg.xml curl/1.1 close  (1256 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /epg.xml curl/1.1 plex-header close  (1256 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /epg.xml HTTP/1.0  (1237 bytes; reference itself not reproducible, canonically identical)
 IDENT  HEAD /epg.xml close  (105 bytes)
 IDENT  POST /lineup.post?scan=start&source=Cable curl/1.1 close  (71 bytes)
 IDENT  POST /lineup.post?scan=start&source=Cable curl/1.1 plex-header close  (71 bytes)
@@ -59,10 +59,10 @@ IDENT  GET /lineup.json?show=found HTTP/1.0  (3561 bytes)
 IDENT  HEAD /lineup.json?show=found close  (105 bytes)
 IDENT  keep-alive sequence (6 requests, one connection)  (4966 bytes)
 IDENT  pipelining (6 requests in one packet)  (5451 bytes)
-IDENT  Host als Name  (411 bytes)
+IDENT  Host as name  (411 bytes)
 IDENT  without User-Agent  (4591 bytes)
-IDENT  Keep-Alive explizit  (4983 bytes)
-cases: 62, byte-identical: 62, canonically identical (reference not reproducible): 0, different: 0
+IDENT  Keep-Alive explicit  (4983 bytes)
+cases: 62, byte-identical: 59, canonically identical (reference not reproducible): 3, different: 0
 PASS: Plex API (redirect): all responses byte-identical
 ===== HTTP edge cases on TCP level
 IDENT  HTTP/1.0 keep-alive  (4947 bytes)
@@ -90,7 +90,7 @@ IDENT  URL escape valid  (411 bytes)
 IDENT  Expect 100-continue with body  (71 bytes)
 IDENT  Expect unknown  (87 bytes)
 IDENT  POST with body, keep-alive  (255 bytes)
-IDENT  POST chunked Body  (255 bytes)
+IDENT  POST chunked body  (255 bytes)
 IDENT  POST chunked broken  (71 bytes)
 IDENT  POST body large  (71 bytes)
 IDENT  Transfer-Encoding gzip  (121 bytes)
@@ -144,12 +144,12 @@ IDENT  GET /lineup_status.json curl/1.1 close  (203 bytes)
 IDENT  GET /lineup_status.json curl/1.1 plex-header close  (203 bytes)
 IDENT  GET /lineup_status.json HTTP/1.0  (184 bytes)
 IDENT  HEAD /lineup_status.json close  (105 bytes)
-IDENT* GET /auto/v10000 curl/1.1 close  (617550 bytes; reference itself not reproducible, canonically identical)
-IDENT* GET /auto/v10000 curl/1.1 plex-header close  (617472 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /auto/v10000 curl/1.1 close  (617546 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /auto/v10000 curl/1.1 plex-header close  (617715 bytes; reference itself not reproducible, canonically identical)
 IDENT  GET /auto/v10000 HTTP/1.0  (616909 bytes)
 IDENT  HEAD /auto/v10000 close  (105 bytes)
-IDENT* GET /auto/v10005 curl/1.1 close  (617539 bytes; reference itself not reproducible, canonically identical)
-IDENT* GET /auto/v10005 curl/1.1 plex-header close  (617527 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /auto/v10005 curl/1.1 close  (617664 bytes; reference itself not reproducible, canonically identical)
+IDENT* GET /auto/v10005 curl/1.1 plex-header close  (617655 bytes; reference itself not reproducible, canonically identical)
 IDENT  GET /auto/v10005 HTTP/1.0  (616909 bytes)
 IDENT  HEAD /auto/v10005 close  (105 bytes)
 IDENT  GET /auto/v99999 curl/1.1 close  (78 bytes)
@@ -166,22 +166,24 @@ IDENT  GET /lineup.json?show=found HTTP/1.0  (3561 bytes)
 IDENT  HEAD /lineup.json?show=found close  (105 bytes)
 IDENT  keep-alive sequence (6 requests, one connection)  (4966 bytes)
 IDENT  pipelining (6 requests in one packet)  (5451 bytes)
-IDENT  Host als Name  (411 bytes)
+IDENT  Host as name  (411 bytes)
 IDENT  without User-Agent  (4591 bytes)
-IDENT  Keep-Alive explizit  (4983 bytes)
+IDENT  Keep-Alive explicit  (4983 bytes)
 cases: 62, byte-identical: 58, canonically identical (reference not reproducible): 4, different: 0
 PASS: Plex API (ffmpeg): all responses byte-identical
 ===== Stream ffmpeg: head byte by byte, body
 IDENT  head /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10000 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [17672, 32768, 25324, 6392, 2048, 23144, 32768, 26264] new: [8836, 14476, 4888, 12032, 2256, 2444, 2048, 2048]
+       chunk sizes ref: [32768, 32768, 6280, 3948, 2048, 31660, 21376, 2048] new: [8836, 13160, 2048, 3216, 12972, 3384, 2048, 2048]
 IDENT  head /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10003 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [8836, 14476, 3948, 2048, 22580, 15416, 2256, 2048] new: [8836, 14476, 3948, 2048, 10924, 7896, 3760, 2048]
+       chunk sizes ref: [16544, 29328, 23688, 2256, 4888, 17860, 5076, 4512] new: [8836, 14476, 4888, 12032, 4700, 2048, 2048, 2860]
 PASS: Plex stream (ffmpeg): head and body byte-identical
 
 ===== /epg.xml: order of the reference per process start (Go map iteration)
-reference variant 765e9884f29c7811: 8x of 8 starts
+reference variant 765e9884f29c7811: 6x of 8 starts
+reference variant 2cadef8746fc02e3: 1x of 8 starts
+reference variant a0c3303c490fcd52: 1x of 8 starts
 new (3 starts): 765e9884f29c7811 765e9884f29c7811 765e9884f29c7811
 PASS: /epg.xml: new output is byte-identical to a reference variant (stable across starts)
 

@@ -1,7 +1,7 @@
-Host UTC now: 2026-12-06T08:42
-ref first log entry: time="2026-12-06T08:42:23Z"
+Host UTC now: 2026-12-06T10:51
+ref first log entry: time="2026-12-06T10:51:38Z"
 ref zoneinfo in the image: ls: /usr/share/zoneinfo/Europe/Zurich: No such file or directory
-new first log entry: time="2026-12-06T09:42:24+01:00"
+new first log entry: time="2026-12-06T11:51:39+01:00"
 new zoneinfo in the image: /usr/share/zoneinfo/Europe/Zurich
 PASS: new: log time stamps in Europe/Zurich (+01:00)
 INFO: ref ignores TZ (no tzdata in the reference image), time stamps in UTC

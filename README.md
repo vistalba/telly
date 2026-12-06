@@ -107,13 +107,16 @@ With `-c`, environment variables are not read (as in telly 1.1.0.8). Example: [`
   # FilterKey = "group-title"         #   otherwise on the value of FilterKey
   # IncludeOnly = ["CH"]              # tracks with IncludeOnlyTag: keep only listed values
   # IncludeOnlyTag = "group-title"
-  # Udpxy = "udpxy:4022"              # rewrite multicast URLs to http://<udpxy>/udp/<group>/
+  # Udpxy = "udpxy:4022"              # no effect (bug in 1.1.0.8), see docs/CONFIGURATION.md
 ```
 
 Further `[[Source]]` keys: `NameKey`, `LogoKey`, `ChannelNumberKey`, `EPGMatchKey` (M3U tag to use
-instead of the track name, `tvg-logo`, `tvg-chno`, `tvg-id`), `SortKey`, `SortReverse`,
-`Favorites`, `FavoriteTag`, `Username`, `Password`. Only the `Custom` provider exists (as in telly
-1.1.0.8, other names behave like `Custom`). More than 420 channels make Plex hang: filter them.
+instead of the track name, `tvg-logo`, `tvg-chno`, `tvg-id`). Only the `Custom` provider exists (as in
+telly 1.1.0.8, other names behave like `Custom`). More than 420 channels make Plex hang: filter them.
+
+**Every setting** (defaults, effect, original bugs that were kept, which test compares it against
+the reference image): [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md). It does not depend on the
+upstream documentation.
 
 ### Environment variables
 
@@ -207,6 +210,7 @@ cargo test                       # unit tests (toolchain from rust-toolchain.tom
 cargo deny check                 # advisories, licenses, sources (deny.toml)
 ./build.sh                       # local image localhost/telly:dev (→ .last-image), TARGET=slim for the slim variant
 cd test && make quick            # differential tests against docker.io/simonfr/tellytv (pinned digest)
+                                 # incl. 15-settings: every config key and ENV against the reference
 cd test && make test             # plus Kubernetes (kind) soak with the original manifest
 ```
 

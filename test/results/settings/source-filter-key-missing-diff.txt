@@ -1,0 +1,37 @@
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
+IDENT  GET     /lineup.json                     status=200/200 bytes=587/587
+IDENT  GET     /lineup.xml                      status=200/200 bytes=972/972
+IDENT  GET     /device.xml                      status=200/200 bytes=434/434
+IDENT  GET     /                                status=200/200 bytes=434/434
+IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
+IDENT  GET     /debug.json                      status=200/200 bytes=371/371
+IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
+IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
+IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
+IDENT  GET     /auto/vabc                       status=400/400 bytes=0/0
+IDENT  POST    /lineup.post?scan=start          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=abort          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=foo            status=400/400 bytes=31/31
+IDENT  POST    /lineup.post                     status=400/400 bytes=28/28
+IDENT  GET     /lineup.json                     status=200/200 bytes=993/993
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  OPTIONS /discover.json                   status=200/200 bytes=0/0
+IDENT  HEAD    /discover.json                   status=404/404 bytes=0/0
+IDENT  GET     /manage/                         status=200/200 bytes=513/513
+IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
+IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
+IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
+IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+cases: 24, identical: 24, different: 0
+IDENT /auto/v7 (301, 'http://streamsrv:8000/stream8.ts') (301, 'http://streamsrv:8000/stream8.ts')
+IDENT /auto/v42 (301, 'http://streamsrv:8000/stream4.ts') (301, 'http://streamsrv:8000/stream4.ts')
+IDENT /auto/v10000 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')
+IDENT /auto/v10001 (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1') (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1')
+IDENT /auto/v10002 (301, 'udp://239.1.2.3:1234') (301, 'udp://239.1.2.3:1234')
+IDENT /auto/v10003 (301, 'http://streamsrv:8000/stream9.ts') (301, 'http://streamsrv:8000/stream9.ts')
+IDENT /auto/v10004 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')
+IDENT /auto/v10005 (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1') (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1')
+IDENT /auto/v10006 (301, 'udp://239.1.2.3:1234') (301, 'udp://239.1.2.3:1234')
+IDENT /auto/v10007 (301, 'http://streamsrv:8000/stream9.ts') (301, 'http://streamsrv:8000/stream9.ts')
+channels ref=10 new=10

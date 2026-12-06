@@ -7,7 +7,7 @@ ROOT := $(abspath ..)
 NEW_IMAGE ?= $(shell cat $(ROOT)/.last-image 2>/dev/null)
 RESULTS ?= $(CURDIR)/results
 export NEW_IMAGE RESULTS EXTRA_CA SOAK
-QUICK := 02-env-mapping 10-differential 20-stream 30-security 40-timezone 60-plex
+QUICK := 02-env-mapping 10-differential 15-settings 20-stream 30-security 40-timezone 60-plex
 ALL := $(QUICK) 50-k8s
 PERF := 70-perf
 
