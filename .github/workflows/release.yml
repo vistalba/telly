@@ -1,12 +1,15 @@
-# Release: Git-Tag rust-v<Cargo-Version>-r<Revision> (z.B. rust-v1.1.0-8-r5) baut amd64 und arm64 nativ,
-# pusht nach ghcr.io/<owner>/telly (Multi-Arch, nie :latest), prueft mit den Deployment-ENVs und erstellt das GitHub-Release.
+# Release: baut amd64 und arm64 nativ, pusht nach ghcr.io/<owner>/telly (Multi-Arch, nie :latest),
+# prueft mit den Deployment-ENVs aus der Registry und erstellt das GitHub-Release rust-v<Cargo-Version>-r<Revision>.
 name: release
-# Ausloeser: Tag-Push oder ein im GitHub-UI/API veroeffentlichtes Release mit diesem Tag.
 on:
-  push:
-    tags: ["rust-v*"]
   release:
     types: [published]
+  # Tag-Push rust-v*, oder Datei RELEASE (nur die Revision, z.B. 5) auf rust-port geaendert: Tag rust-v<Cargo-Version>-r<Revision>
+  # und Release legt der Workflow selbst an; existiert das Release schon, passiert nichts.
+  push:
+    tags: ["rust-v*"]
+    branches: [rust-port]
+    paths: [RELEASE]
 permissions:
   contents: read
 concurrency:
@@ -16,25 +19,35 @@ env:
   IMAGE_REPO: ghcr.io/${{ github.repository_owner }}/telly
 jobs:
   meta:
-    if: github.event_name == 'push' || startsWith(github.event.release.tag_name, 'rust-v')
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'rust-v')
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.t.outputs.tag }}
       revision: ${{ steps.t.outputs.revision }}
+      release: ${{ steps.t.outputs.release }}
+      skip: ${{ steps.t.outputs.skip }}
     steps:
       - uses: actions/checkout@v6
       - id: t
         name: Tag pruefen und Image-Tag berechnen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ref="${GITHUB_REF_NAME}"
           ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          ref="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            ref="rust-v${ver}-r$(tr -dc 0-9 < RELEASE)"
+            if gh release view "$ref" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release $ref existiert"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          fi
           [[ "$ref" =~ ^rust-v${ver//./\\.}-r([0-9]+)$ ]] || { echo "Tag $ref passt nicht zu rust-v${ver}-r<N>" >&2; exit 1; }
           rev=${BASH_REMATCH[1]}
           echo "revision=$rev" >> "$GITHUB_OUTPUT"
+          echo "release=$ref" >> "$GITHUB_OUTPUT"
           echo "tag=$(PRINT_TAG=1 REVISION=$rev ./build.sh)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: meta
+    if: needs.meta.outputs.skip != '1'
     permissions:
       contents: read
       packages: write
@@ -70,7 +83,7 @@ jobs:
       - name: Multi-Arch-Manifest
         run: |
           repo="${IMAGE_REPO,,}"; tag=${{ needs.meta.outputs.tag }}
-          docker buildx imagetools create -t "$repo:$tag" -t "$repo:${GITHUB_REF_NAME}" "$repo:$tag-amd64" "$repo:$tag-arm64"
+          docker buildx imagetools create -t "$repo:$tag" -t "$repo:${{ needs.meta.outputs.release }}" "$repo:$tag-amd64" "$repo:$tag-arm64"
           docker buildx imagetools inspect "$repo:$tag"
       - name: Smoke-Test mit den Deployment-ENVs (aus der Registry)
         run: |
@@ -87,6 +100,7 @@ jobs:
       - name: GitHub-Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL: ${{ needs.meta.outputs.release }}
         run: |
           repo="${IMAGE_REPO,,}"; tag=${{ needs.meta.outputs.tag }}
           digest=$(docker buildx imagetools inspect "$repo:$tag" --format '{{json .Manifest}}' | jq -r .digest)
@@ -110,8 +124,8 @@ jobs:
             echo "- \`TELLY_WEB_LISTEN_ADDRESS=<hostname>:<port>\` bindet auf alle Interfaces am Port."
             echo "- Details und Testnachweise: \`REPORT.md\`, \`DECISIONS.md\`."
           } > notes.md
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md
+          if gh release view "${{ needs.meta.outputs.release }}" >/dev/null 2>&1; then
+            gh release edit "${{ needs.meta.outputs.release }}" --title "telly Rust ${REL#rust-v}" --notes-file notes.md
           else
-            gh release create "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "${{ needs.meta.outputs.release }}" --title "telly Rust ${REL#rust-v}" --notes-file notes.md --target "$GITHUB_SHA"
           fi

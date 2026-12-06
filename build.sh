@@ -4,7 +4,7 @@
 #
 # Variablen:
 #   IMAGE_REPO   Ziel-Repository (Default: localhost/tellytv)
-#   REVISION     Image-Revision, bei jedem Rebuild mit geaenderten Inhalten erhoehen (Default: 1)
+#   REVISION     Image-Revision (Default: Inhalt der Datei RELEASE; erhoehen loest auf GitHub ein Release aus)
 #   EXTRA_CA     Optional: Pfad zu zusaetzlichem CA-Bundle (TLS-Proxy), wird als Build-Secret gereicht
 #   PUSH=1       Nach dem Build pushen
 #   PLATFORM     Zielplattform (Default: linux/amd64), z.B. linux/arm64 auf einem arm64-Host
@@ -19,7 +19,7 @@ PORT_VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 RUST_VERSION=$(sed -n 's/^FROM rust:\([0-9.]*\)-alpine.*/\1/p' Dockerfile)
 ALPINE_VERSION=$(sed -n 's/^FROM alpine:\([0-9.]*\)@.*/\1/p' Dockerfile)
 [[ -n "$RUST_VERSION" && -n "$ALPINE_VERSION" ]] || { echo "Versionen nicht aus Dockerfile lesbar" >&2; exit 1; }
-REVISION="${REVISION:-1}"
+REVISION="${REVISION:-$(tr -dc 0-9 < RELEASE)}"
 IMAGE_REPO="${IMAGE_REPO:-localhost/tellytv}"
 TAG="${TELLY_VERSION}-rust${PORT_VERSION}-rustc${RUST_VERSION}-alpine${ALPINE_VERSION}-r${REVISION}"
 
