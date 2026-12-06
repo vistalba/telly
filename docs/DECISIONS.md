@@ -15,6 +15,7 @@ routing incl. trailing-slash redirects (gin), CORS behaviour, 404 text, header o
 XML indentation (encoding/xml), JSON field order, FileServer semantics (/manage), log format (logrus), flags (pflag),
 config (viper/mapstructure incl. weak decode), start-up error messages, exit codes.
 Evidence: 24/24 base cases and 85/85 full-data cases identical, 9/9 start-up errors identical.
+Since 2.1.0 the HTTP framing (header order and case, chunked from 2048 bytes, protocol error texts) is left to hyper (ADR-11).
 
 ## ADR-3 Deployment ENVs take effect (default), opt-out available
 In the reference image the 6 deployment ENVs have no effect (viper without key replacer; only `TELLY_IPTV.PLAYLIST` etc. would be read).
@@ -29,11 +30,8 @@ Priority as in viper: flag > ENV > config file > default.
 Evidence: `test/02-env-mapping.sh` (A to E).
 
 ## ADR-4 Runtime
-- HTTP: own HTTP/1.x layer on tokio (`gohttp.rs`), a rebuild of Go 1.17 `net/http`: request parsing and error responses (400/431/501/505/417),
-  `chunkWriter.writeHeader` (header order, Content-Length vs. chunked, connection logic), 2048-byte buffer, chunk sizes in lower-case hex,
-  keep-alive, pipelining, discarding request bodies (256 KB). Reason: hyper writes chunk sizes in upper case (`D99` instead of `d99`) and
-  orders `Content-Length: 0`/`Connection: close` differently; neither is configurable. Plex responses must be byte-identical.
-- Stream: rebuild of gin `c.Stream` + `io.Copy` (32 KB read buffer) into the 2048-byte bufio, flush at the end.
+- HTTP: hyper 1 (HTTP/1 server, `server.rs`) since 2.1.0, see ADR-11. Up to 2.0.x an own rebuild of Go 1.17 `net/http`.
+- Stream: gin `c.Stream` + `io.Copy` (32 KB reads), each read is one body frame.
 - Upstream requests (playlist, EPG, Schedules Direct): reqwest blocking with rustls (ring provider, installed once at first use),
   user agent `Go-http-client/1.1`.
 - ffmpeg mode: `ffmpeg -i <uri> -codec copy -f mpegts pipe:1`, the process ends when the client disconnects.
@@ -116,3 +114,19 @@ Replacement: differential tests against the running reference image (record/repl
 - The reference image is pinned by digest in `test/lib.sh`. `reference.yml` copies it with the same digest to
   `ghcr.io/<owner>/telly-reference`; the drop-in job uses the mirror when it can pull it, else Docker Hub.
 - Image variants: `full` (default, with ffmpeg) and `slim` (`-slim` tags, without ffmpeg, redirect mode only).
+
+## ADR-11 HTTP server: hyper instead of an own net/http rebuild (2.1.0)
+- Up to 2.0.x `gohttp.rs` (about 1100 lines) rebuilt Go 1.17 `net/http` byte for byte. It had to be maintained here, including
+  every security fix in request parsing. Since 2.1.0 hyper 1 serves HTTP/1 (`server.rs`, about 300 lines): connections,
+  keep-alive, pipelining, parsing, framing. Routing, gin behaviour, handlers and bodies are unchanged (`web.rs`). hyper was
+  already in the dependency tree (reqwest), so Dependabot and cargo deny cover it.
+- Kept from Go on top of hyper: `400 Bad Request: missing required Host header` / `malformed Host header`, two `Host` headers,
+  `417` for an unknown `Expect`, 1 MiB + 4 KiB request head, `Content-Type` sniffing fallback, headers sorted by name, `Host`
+  removed from the header map, title-case header names.
+- Differences (Plex unaffected): header order and case on the wire, `Content-Length` instead of chunked for bodies over 2048 bytes,
+  error texts of malformed requests, and the parser cases in `test/plexwire.py` `KNOWN` (HTTP/2.0 and unknown transfer codings 400
+  instead of 505/501, HTTP/1.2 and obsolete line folding rejected, a leading empty line and a `#fragment` accepted, HTTP/1.0
+  keep-alive confirmed with a header).
+- Tests compare semantically since 2.1.0: status line, header set without `Date` and framing (a reference `Content-Length` must have
+  the same value), body byte for byte (`difftool.py` IDENTf, `plexwire.py` SAME/ERRTXT/KNOWN).
+- Real Plex end to end with 2.1.0: **unverified** until the operator tests `v2.1.0-rc1` in the cluster.

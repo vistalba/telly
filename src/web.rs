@@ -1,6 +1,5 @@
 //! HTTP server reproducing telly's gin router, middlewares (CORS 2017 defaults,
-//! Recovery, optional request logging, Prometheus) and Go `net/http` response
-//! framing (header order, Content-Length vs. chunked at 2048 bytes).
+//! Recovery, optional request logging, Prometheus). Connections and framing: `server.rs` (hyper).
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -100,7 +99,7 @@ struct Req {
     target: String,
     path: String,
     query: Option<String>,
-    headers: crate::gohttp::Header,
+    headers: crate::server::Header,
     url_string: String,
     proto: String,
     close: bool,
@@ -863,35 +862,21 @@ pub fn split_host_port(hostport: &str) -> Result<(String, String), String> {
 
 pub async fn run(app: Arc<App>, listener: std::net::TcpListener) -> std::io::Result<()> {
     let listener = tokio::net::TcpListener::from_std(listener)?;
-    loop {
-        let (stream, remote) = match listener.accept().await {
-            Ok(x) => x,
-            Err(_) => {
-                tokio::time::sleep(Duration::from_millis(5)).await;
-                continue;
-            }
-        };
-        let _ = stream.set_nodelay(true);
-        let local = stream.local_addr().unwrap_or(remote);
+    crate::server::serve(listener, move |r, remote, local| {
         let app = app.clone();
-        tokio::spawn(async move {
-            let conn = crate::gohttp::Conn::new(stream, remote, local);
-            crate::gohttp::serve_conn(conn, move |r, remote, local| {
-                let app = app.clone();
-                async move { app.serve_request(r, remote, local).await }
-            })
-            .await;
-        });
-    }
+        async move { app.serve_request(r, remote, local).await }
+    })
+    .await;
+    Ok(())
 }
 
 impl App {
     async fn serve_request(
         self: Arc<Self>,
-        r: crate::gohttp::Request,
+        r: crate::server::Request,
         remote: SocketAddr,
         local: SocketAddr,
-    ) -> crate::gohttp::HandlerResponse {
+    ) -> crate::server::HandlerResponse {
         let query = if r.url.force_query || !r.url.raw_query.is_empty() {
             Some(r.url.raw_query.clone())
         } else {
@@ -912,12 +897,12 @@ impl App {
             content_length: r.content_length,
         };
         let resp = self.handle(req).await;
-        crate::gohttp::HandlerResponse {
+        crate::server::HandlerResponse {
             status: resp.status,
             header: resp.headers,
             body: match resp.body {
-                Body::Full(b) => crate::gohttp::HandlerBody::Full(b),
-                Body::Stream(rx) => crate::gohttp::HandlerBody::Stream(rx),
+                Body::Full(b) => crate::server::HandlerBody::Full(b),
+                Body::Stream(rx) => crate::server::HandlerBody::Stream(rx),
             },
         }
     }

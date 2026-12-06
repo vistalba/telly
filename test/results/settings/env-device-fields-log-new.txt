@@ -1,4 +1,4 @@
-level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_DISCOVERY_DEVICE_UUID, TELLY_DISCOVERY_DEVICE_MANUFACTURER, TELLY_DISCOVERY_DEVICE_MODEL_NUMBER, TELLY_DISCOVERY_DEVICE_FIRMWARE_NAME, TELLY_DISCOVERY_DEVICE_FIRMWARE_VERSION, TELLY_DISCOVERY_DEVICE_AUTH"
+level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_DISCOVERY_DEVICE_MANUFACTURER, TELLY_DISCOVERY_DEVICE_MODEL_NUMBER, TELLY_DISCOVERY_DEVICE_FIRMWARE_NAME, TELLY_DISCOVERY_DEVICE_FIRMWARE_VERSION, TELLY_DISCOVERY_DEVICE_AUTH, TELLY_DISCOVERY_DEVICE_UUID"
 level=info msg="telly is preparing to go live (version=, branch=, revision=)"
 level=info msg="Loading M3U from /media/full/list.m3u"
 level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"

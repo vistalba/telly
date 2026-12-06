@@ -1,78 +1,98 @@
 == discovery-identity
-   40 identical, 0 different, channels ref=14 new=14
-PASS: discovery-identity: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: discovery-identity
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == discovery-uuid
-   40 identical, 0 different, channels ref=14 new=14
-PASS: discovery-uuid: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: discovery-uuid
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == discovery-device-fields
-   40 identical, 0 different, channels ref=14 new=14
-PASS: discovery-device-fields: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: discovery-device-fields
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == discovery-ssdp-off
-   40 identical, 0 different, channels ref=14 new=14
-PASS: discovery-ssdp-off: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: discovery-ssdp-off
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == iptv-streams-1
-   40 identical, 0 different, channels ref=14 new=14
-PASS: iptv-streams-1: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: iptv-streams-1
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == iptv-starting-channel
-   40 identical, 0 different, channels ref=14 new=14
-PASS: iptv-starting-channel: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: iptv-starting-channel
+DIFF   GET     /epg.xml                         status=200/200 bytes=3356/3356
 == iptv-xmltv-channels-off
-   44 identical, 0 different, channels ref=18 new=18
-PASS: iptv-xmltv-channels-off: endpoints, redirects and log identical
+   44 identical, 1 different, channels ref=18 new=18
+FAIL: iptv-xmltv-channels-off
+DIFF   GET     /epg.xml                         status=200/200 bytes=3805/3805
 == iptv-playlist-legacy
-   50 identical, 0 different, channels ref=24 new=24
-PASS: iptv-playlist-legacy: endpoints, redirects and log identical
+   50 identical, 1 different, channels ref=24 new=24
+FAIL: iptv-playlist-legacy
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == iptv-playlist-legacy-filter-regex
-   29 identical, 0 different, channels ref=3 new=3
+   30 identical, 0 different, channels ref=3 new=3
 PASS: iptv-playlist-legacy-filter-regex: endpoints, redirects and log identical
 == log-level-debug
-   40 identical, 0 different, channels ref=14 new=14
-PASS: log-level-debug: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: log-level-debug
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == log-level-warn
-   40 identical, 0 different, channels ref=14 new=14
-PASS: log-level-warn: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: log-level-warn
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == web-base-address-hostname
-   40 identical, 0 different, channels ref=14 new=14
-PASS: web-base-address-hostname: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: web-base-address-hostname
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == misc-ignore-epg-icons
-   40 identical, 0 different, channels ref=14 new=14
-PASS: misc-ignore-epg-icons: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: misc-ignore-epg-icons
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-remote-http
-   40 identical, 0 different, channels ref=14 new=14
-PASS: source-remote-http: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: source-remote-http
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-remote-gzip
-   40 identical, 0 different, channels ref=14 new=14
-PASS: source-remote-gzip: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: source-remote-gzip
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-two-sources
-   50 identical, 0 different, channels ref=24 new=24
-PASS: source-two-sources: endpoints, redirects and log identical
+   50 identical, 1 different, channels ref=24 new=24
+FAIL: source-two-sources
+DIFF   GET     /epg.xml                         status=200/200 bytes=4350/4350
 == source-provider-name
-   40 identical, 0 different, channels ref=14 new=14
-PASS: source-provider-name: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: source-provider-name
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-no-epg
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-no-epg: endpoints, redirects and log identical
 == source-filter-group
-   32 identical, 0 different, channels ref=6 new=6
-PASS: source-filter-group: endpoints, redirects and log identical
+   32 identical, 1 different, channels ref=6 new=6
+FAIL: source-filter-group
+DIFF   GET     /epg.xml                         status=200/200 bytes=3067/3067
 == source-filter-key-missing
-   36 identical, 0 different, channels ref=10 new=10
-PASS: source-filter-key-missing: endpoints, redirects and log identical
+   36 identical, 1 different, channels ref=10 new=10
+FAIL: source-filter-key-missing
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-filter-raw
-   27 identical, 0 different, channels ref=1 new=1
+   28 identical, 0 different, channels ref=1 new=1
 PASS: source-filter-raw: endpoints, redirects and log identical
 == source-include-only
-   36 identical, 0 different, channels ref=10 new=10
+   37 identical, 0 different, channels ref=10 new=10
 PASS: source-include-only: endpoints, redirects and log identical
 == source-keys
-   44 identical, 0 different, channels ref=18 new=18
+   45 identical, 0 different, channels ref=18 new=18
 PASS: source-keys: endpoints, redirects and log identical
 == source-removed-keys
-   40 identical, 0 different, channels ref=14 new=14
-PASS: source-removed-keys: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: source-removed-keys
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-credentials
-   40 identical, 0 different, channels ref=14 new=14
-PASS: source-credentials: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: source-credentials
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == source-sort-key (fixed in 2.0.1)
 PASS: source-sort-key: numbers assigned in group-title order Film, News, Sport (stable)
 == source-sort-key-reverse (fixed in 2.0.1)
@@ -84,29 +104,38 @@ PASS: source-udpxy: multicast redirected to udpxy, other channels unchanged
 == web-base-address-unresolvable (fixed in 2.0.1)
 PASS: web-base-address-unresolvable: starts with a warning, BaseURL uses the host name
 == env-starting-channel
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-starting-channel: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-starting-channel
+DIFF   GET     /epg.xml                         status=200/200 bytes=3356/3356
 == env-xmltv-channels
-   44 identical, 0 different, channels ref=18 new=18
-PASS: env-xmltv-channels: endpoints, redirects and log identical
+   44 identical, 1 different, channels ref=18 new=18
+FAIL: env-xmltv-channels
+DIFF   GET     /epg.xml                         status=200/200 bytes=3805/3805
 == env-streams
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-streams: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-streams
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-device-fields
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-device-fields: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-device-fields
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-device-id-and-name
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-device-id-and-name: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-device-id-and-name
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-ssdp-off
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-ssdp-off: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-ssdp-off
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-base-address
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-base-address: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-base-address
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-log-level
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-log-level: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-log-level
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364
 == env-ignore-epg-icons
-   40 identical, 0 different, channels ref=14 new=14
-PASS: env-ignore-epg-icons: endpoints, redirects and log identical
+   40 identical, 1 different, channels ref=14 new=14
+FAIL: env-ignore-epg-icons
+DIFF   GET     /epg.xml                         status=200/200 bytes=3364/3364

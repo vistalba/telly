@@ -2,6 +2,7 @@
 """Differential comparison of two telly instances: status, headers and body byte for byte.
 Normalised: Date and Last-Modified (time stamps, request time in Go) are ignored, the random
 multipart boundary is unified. --extended: additional edge cases.
+Framing headers are compared semantically (IDENTf, see FRAMING).
 /debug.json: the source keys removed in 2.1.0 (Favorites, FavoriteTag, CacheFiles) are removed from the
 reference body before comparing (IDENT~); Content-Length then differs by design."""
 import sys, json, http.client
@@ -47,6 +48,13 @@ EXTENDED = [
 if len(sys.argv) > 3 and sys.argv[3] == "--extended":
     CASES = CASES + EXTENDED
 IGNORE_HDR = {"date", "last-modified"}
+# Framing (2.1.0, hyper, ADR-11): Content-Length vs. chunked may differ; the body is compared byte for
+# byte, and a Content-Length the reference sends must be sent with the same value.
+FRAMING = {"content-length", "transfer-encoding"}
+def same_framing(a, b):
+    ca = dict(a[1]).get("content-length"); cb = dict(b[1]).get("content-length")
+    strip = lambda r: (r[0], [h for h in r[1] if h[0] not in FRAMING], r[2])
+    return (ca is None or ca == cb) and strip(a) == strip(b)
 import re
 def norm_body(b):
     # multipart/byteranges: unify the random boundary (random in Go as well)
@@ -61,6 +69,8 @@ for m, p, h in CASES:
     a = fetch(REF, m, p, h); b = fetch(NEW, m, p, h)
     same = a == b
     tag = "IDENT" if same else "DIFF "
+    if not same and same_framing(a, b):
+        same = True; tag = "IDENTf"
     if not same and p.startswith("/debug.json") and a[0] == b[0]:
         stripped = re.sub(rb',"CacheFiles":(true|false)', b"", re.sub(rb',"Favorites":(null|\[[^\]]*\]),"FavoriteTag":"(?:[^"\\]|\\.)*"', b"", a[2]))
         cl = lambda hdr, n: [(k, str(n) if k == "content-length" else v) for k, v in hdr]
@@ -77,6 +87,7 @@ for m, p, h in CASES:
         if a[2] != b[2]:
             out.append(f"    body ref: {a[2][:300]!r}"); out.append(f"    body new: {b[2][:300]!r}")
 print("\n".join(out)); print("IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)")
+print("IDENTf = identical except framing (Content-Length instead of chunked, hyper since 2.1.0)")
 print("IDENT~ = /debug.json identical without the source keys removed in 2.1.0")
 print(f"cases: {len(CASES)}, identical: {len(CASES)-failed}, different: {failed}")
 sys.exit(1 if failed else 0)

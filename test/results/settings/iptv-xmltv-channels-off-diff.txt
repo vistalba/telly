@@ -4,7 +4,11 @@ IDENT  GET     /lineup.json                     status=200/200 bytes=924/924
 IDENT  GET     /lineup.xml                      status=200/200 bytes=1460/1460
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
-IDENT* GET     /epg.xml                         status=200/200 bytes=3805/3805
+DIFF   GET     /epg.xml                         status=200/200 bytes=3805/3805
+    header ref: [('content-type', 'application/xml'), ('transfer-encoding', 'chunked')]
+    header new: [('content-length', '3805'), ('content-type', 'application/xml')]
+    body ref: b'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE tv SYSTEM "xmltv.dtd">\n<tv generator-info-name="telly " generator-info-url="https://github.com/tellytv/telly">\n\t<channel id="ch2.test">\n\t\t<display-name>Zwei &amp; Co</display-name>\n\t\t<icon src="http://streamsrv:8000/logo2.png"></icon>\n\t\t<lcn>7</lcn>\n\t'
+    body new: b'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE tv SYSTEM "xmltv.dtd">\n<tv generator-info-name="telly " generator-info-url="https://github.com/tellytv/telly">\n\t<channel id="ch2.test">\n\t\t<display-name>Zwei &amp; Co</display-name>\n\t\t<icon src="http://streamsrv:8000/logo2.png"></icon>\n\t\t<lcn>7</lcn>\n\t'
 IDENT~ GET     /debug.json                      status=200/200 bytes=363/310
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=404/404 bytes=0/0
@@ -23,8 +27,9 @@ IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+IDENTf = identical except framing (Content-Length instead of chunked, hyper since 2.1.0)
 IDENT~ = /debug.json identical without the source keys removed in 2.1.0
-cases: 24, identical: 24, different: 0
+cases: 24, identical: 23, different: 1
 IDENT /auto/v10000 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')
 IDENT /auto/v10001 (301, 'http://streamsrv:8000/stream2.ts') (301, 'http://streamsrv:8000/stream2.ts')
 IDENT /auto/v10002 (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1') (301, 'http://user:pass@streamsrv:8000/stream3.ts?token=abc123&x=1')
