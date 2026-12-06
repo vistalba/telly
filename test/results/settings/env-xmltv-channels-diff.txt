@@ -5,7 +5,7 @@ IDENT  GET     /lineup.xml                      status=200/200 bytes=1460/1460
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
 IDENT* GET     /epg.xml                         status=200/200 bytes=3805/3805
-IDENT  GET     /debug.json                      status=200/200 bytes=363/363
+IDENT~ GET     /debug.json                      status=200/200 bytes=363/310
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=404/404 bytes=0/0
 IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
@@ -23,6 +23,7 @@ IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+IDENT~ = /debug.json identical without the source keys removed in 2.1.0
 cases: 24, identical: 24, different: 0
 IDENT /auto/v10000 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')
 IDENT /auto/v10001 (301, 'http://streamsrv:8000/stream2.ts') (301, 'http://streamsrv:8000/stream2.ts')

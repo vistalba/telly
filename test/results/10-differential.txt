@@ -5,8 +5,8 @@ IDENT  GET     /lineup.json                     status=200/200 bytes=571/571
 IDENT  GET     /lineup.xml                      status=200/200 bytes=956/956
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
-IDENT* GET     /epg.xml                         status=200/200 bytes=1151/1151
-IDENT  GET     /debug.json                      status=200/200 bytes=363/363
+IDENT  GET     /epg.xml                         status=200/200 bytes=1151/1151
+IDENT~ GET     /debug.json                      status=200/200 bytes=363/310
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
 IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
@@ -24,6 +24,7 @@ IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+IDENT~ = /debug.json identical without the source keys removed in 2.1.0
 cases: 24, identical: 24, different: 0
 PASS: Differential test: all endpoints identical
 --- Log t-ref (time stamps removed)
@@ -80,9 +81,9 @@ level=info msg="Loading XMLTV from /media/epg.xml"
 level=info msg="Loaded 6 channels into the lineup from testsource"
 PASS: Logs identical (without time stamps/latency)
 --- Determinism of the reference: /epg.xml over 8 restarts of the reference image
-      1 02bc27c7eef09d0955c2bb834359ee39
+      2 02bc27c7eef09d0955c2bb834359ee39
       1 d85b7086fcaf3a9b767f114a86780aa5
-      6 f2b49300b1520645dcf2ffcfccb2a5bb
+      5 f2b49300b1520645dcf2ffcfccb2a5bb
 INFO: the reference does not serve epg.xml deterministically (order of the programmes)
 --- /metrics (informational, not compared)
 ref: 63 lines, new: 47 lines
@@ -94,7 +95,7 @@ IDENT  GET     /lineup.xml                      status=200/200 bytes=1268/1268
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
 IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
-IDENT  GET     /debug.json                      status=200/200 bytes=363/363
+IDENT~ GET     /debug.json                      status=200/200 bytes=363/310
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
 IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
@@ -173,11 +174,12 @@ IDENT  GET     /lineup.json                     status=200/200 bytes=1385/1385
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+IDENT~ = /debug.json identical without the source keys removed in 2.1.0
 cases: 85, identical: 85, different: 0
 PASS: Differential test full data + edge cases: identical
 PASS: Logs full data identical
 --- Debug level: logs including the configuration dump and gin debug output
-PASS: Debug logs identical (without the Build context line: compiler version)
+PASS: Debug logs identical (without the Build context line and the removed regex-inclusive key)
 --- Start errors: same message, same exit code (Go stack trace not compared)
 PASS: Start '--web.base-address=0.0.0.0:6077': exit=2, message identical
 PASS: Start '--web.base-address=1.2.3.4': exit=2, message identical

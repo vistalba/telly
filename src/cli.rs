@@ -79,13 +79,6 @@ pub const FLAGS: &[FlagDef] = &[
         deprecated: true,
     },
     FlagDef {
-        name: "filter.regex-inclusive",
-        short: None,
-        kind: Kind::Bool,
-        default: "false",
-        deprecated: true,
-    },
-    FlagDef {
         name: "filter.regex",
         short: None,
         kind: Kind::Str,

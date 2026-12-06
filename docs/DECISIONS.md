@@ -63,13 +63,14 @@ Branches: `main` (release), `dev` (development), `rust-port` (frozen initial por
 | Schedules Direct | panics or drops data on errors (ADR-9) | fixed (ADR-9) | only with Schedules Direct credentials |
 | `--log.requests` | no effect (ADR-9) | logs requests | logs only, off by default |
 | `Udpxy`, `SortKey` | no effect / stops telly (ADR-9) | work as documented | only when set |
+| Unresolvable `Base-Address` host | stops telly (ADR-9) | warning, starts | only with such a host name |
+| `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive` | accepted, no effect | removed (ADR-9); keys ignored, the flag stops telly | `/debug.json` without these keys |
 | Panics | Go stack trace | message without stack trace | logs only |
 | EPG order | random per process start (Go map, measured: 3 variants in 8 starts) | always the most frequent reference variant, byte-identical | test: output must equal one reference variant |
 | Chunk boundaries in the ffmpeg stream | depend on the pipe fill level, differ from request to request | same mechanism (32 KB reads, 2048 bufio) | headers and payload byte-identical |
 | EPG serialisation | per request | once per scan | same content |
 | Network error texts | Go net texts | approximated | logs only |
 | Deployment ENVs | no effect | applied (ADR-3) | intended: M3U and tuner count from the deployment |
-| SortKey panic on an invalid field | Go reflect panic | approximated | only with a misconfiguration |
 
 ## ADR-8 Skill tools
 `rust-anything` (`app record`/`replay`, `obligations --check`) is not available in this environment: **unverified**.
@@ -103,6 +104,11 @@ Replacement: differential tests against the running reference image (record/repl
   name itself. Syntax errors (invalid port) still stop, identical to the reference.
   Evidence: `settings:web-base-address-unresolvable`, `10-differential` (start-up errors).
 - Kept as in 1.1.0.8: `Filter` matching a missing tag as empty string.
+- Removed in 2.1.0: `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand` (no effect in 1.1.0.8, no defined
+  behaviour). Unknown keys are ignored, so old config files start unchanged; only the debug dump of the source
+  configuration changes (`/debug.json`, not used by Plex). The deprecated flag `--filter.regex-inclusive` (no effect)
+  is removed: passing it stops telly with `unknown flag` (exit 2).
+  Evidence: `settings:source-removed-keys`.
 
 ## ADR-10 Versioning and reference image
 - Own Semantic Versioning from 2.0.0 (1.x would be confused with telly 1.1.0.8). `--version` stays empty as in the reference

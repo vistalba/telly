@@ -86,7 +86,8 @@ print("channels ref=%d new=%d" % (len(ref), len(new)))
 sys.exit(1 if bad or ref != new else 0)
 PY
   # without latency and the "Build context" line (compiler version, ADR-7)
-  norm() { sed -E 's/latency=[^ ]+ //; /msg="Build context /d; /msg="TELLY_\* environment variables are active/d' "$1"; }
+  # --filter.regex-inclusive was removed in 2.1.0: drop it from the reference's debug configuration dump.
+  norm() { sed -E 's/latency=[^ ]+ //; s/,\\n +\\\"regex-inclusive\\\": (true|false)//; /msg="Build context /d; /msg="TELLY_\* environment variables are active/d' "$1"; }
   diff <(norm "$OUT/$name-log-ref.txt") <(norm "$OUT/$name-log-new.txt") > "$OUT/$name-log.diff" || ok=0
   echo "   $(grep -c '^IDENT' "$OUT/$name-diff.txt" || true) identical, $(grep -c '^DIFF' "$OUT/$name-diff.txt" || true) different, $(grep -o 'channels ref=[0-9]* new=[0-9]*' "$OUT/$name-diff.txt" || true)"
   if [[ $ok == 1 ]]; then pass "$name: endpoints, redirects and log identical"; else
@@ -149,13 +150,14 @@ variant source-keys "$G${SRC}  NameKey = \"tvg-name\"
   ChannelNumberKey = \"tvg-id\"
   EPGMatchKey = \"tvg-name\"
 "
-variant source-favorites "$G${SRC}  Favorites = [\"ch2.test\"]
+# Keys removed in 2.1.0 (no effect in 1.1.0.8): ignored like unknown keys, same result as the reference.
+variant source-removed-keys "$G${SRC}  Favorites = [\"ch2.test\"]
   FavoriteTag = \"tvg-id\"
+  CacheFiles = true
+  VideoOnDemand = true
 "
 variant source-credentials "$G${SRC}  Username = \"user\"
   Password = \"pass\"
-"
-variant source-cache-files "$G${SRC}  CacheFiles = true
 "
 # Settings fixed in 2.0.1 (ADR-9): the reference behaves differently by design, so the new image is
 # checked against the expected behaviour. fixed <name> <toml> <python check>; the check can use

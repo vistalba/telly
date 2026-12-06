@@ -145,7 +145,6 @@ const ENV_KEYS: &[&str] = &[
     "discovery.device-uuid",
     "discovery.ssdp",
     "filter.regex",
-    "filter.regex-inclusive",
     "iptv.ffmpeg",
     "iptv.playlist",
     "iptv.starting-channel",

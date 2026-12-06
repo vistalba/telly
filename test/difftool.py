@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Differential comparison of two telly instances: status, headers and body byte for byte.
 Normalised: Date and Last-Modified (time stamps, request time in Go) are ignored, the random
-multipart boundary is unified. --extended: additional edge cases."""
+multipart boundary is unified. --extended: additional edge cases.
+/debug.json: the source keys removed in 2.1.0 (Favorites, FavoriteTag, CacheFiles) are removed from the
+reference body before comparing (IDENT~); Content-Length then differs by design."""
 import sys, json, http.client
 REF = ("127.0.0.1", int(sys.argv[1])); NEW = ("127.0.0.1", int(sys.argv[2]))
 CASES = [
@@ -59,6 +61,11 @@ for m, p, h in CASES:
     a = fetch(REF, m, p, h); b = fetch(NEW, m, p, h)
     same = a == b
     tag = "IDENT" if same else "DIFF "
+    if not same and p.startswith("/debug.json") and a[0] == b[0]:
+        stripped = re.sub(rb',"CacheFiles":(true|false)', b"", re.sub(rb',"Favorites":(null|\[[^\]]*\]),"FavoriteTag":"(?:[^"\\]|\\.)*"', b"", a[2]))
+        cl = lambda hdr, n: [(k, str(n) if k == "content-length" else v) for k, v in hdr]
+        if stripped == b[2] and b"Favorite" not in b[2] and b"CacheFiles" not in b[2] and cl(a[1], len(stripped)) == b[1]:
+            same = True; tag = "IDENT~"
     if not same and p == "/epg.xml" and a[:2] == b[:2] and len(a[2]) == len(b[2]) and canon_epg(a[2]) == canon_epg(b[2]):
         same = True; tag = "IDENT*"
     out.append(f"{tag:6} {m:7} {p:32} status={a[0]}/{b[0]} bytes={len(a[2])}/{len(b[2])}")
@@ -70,5 +77,6 @@ for m, p, h in CASES:
         if a[2] != b[2]:
             out.append(f"    body ref: {a[2][:300]!r}"); out.append(f"    body new: {b[2][:300]!r}")
 print("\n".join(out)); print("IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)")
+print("IDENT~ = /debug.json identical without the source keys removed in 2.1.0")
 print(f"cases: {len(CASES)}, identical: {len(CASES)-failed}, different: {failed}")
 sys.exit(1 if failed else 0)

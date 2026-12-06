@@ -43,7 +43,8 @@ for side in ref:16079 new:26079; do
   sleep 0.5
   docker logs "d-$n" 2>&1 | sed -E 's/time="[^"]*" //' > "$RESULTS/log-debug-$n.txt"
 done
-if diff <(grep -v "Build context" "$RESULTS/log-debug-ref.txt") <(grep -v "Build context" "$RESULTS/log-debug-new.txt"); then pass "Debug logs identical (without the Build context line: compiler version)"; else fail "Debug logs differ"; fi
+# --filter.regex-inclusive was removed in 2.1.0: dropped from the reference's configuration dump.
+if diff <(grep -v "Build context" "$RESULTS/log-debug-ref.txt" | sed -E 's/,\\n +\\\"regex-inclusive\\\": (true|false)//') <(grep -v "Build context" "$RESULTS/log-debug-new.txt"); then pass "Debug logs identical (without the Build context line and the removed regex-inclusive key)"; else fail "Debug logs differ"; fi
 rmc d-ref d-new
 echo "--- Start errors: same message, same exit code (Go stack trace not compared)"
 cmpstart() { # cmpstart <args...>

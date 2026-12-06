@@ -121,10 +121,8 @@ Notes:
 | `EPGMatchKey` | `tvg-id` | tag matched against the guide's channel ids | same |
 | `Udpxy` | empty | `host:port` of a udpxy proxy; multicast stream URLs (`udp://239.x.x.x:port`, also `udp://@...`) are streamed as `http://<udpxy>/udp/<group>:<port>/` (redirect and ffmpeg). Other URLs are unchanged. **2.0.1**: no effect in 1.1.0.8 | `settings:source-udpxy (fixed)` |
 | `SortKey`, `SortReverse` | empty | M3U tag to sort the tracks by before numbering, ascending (`SortReverse = true`: descending), stable; tracks without the tag sort as empty. Affects the numbers assigned from `Starting-Channel`, not numbers from the M3U. A tag no track has: order kept, warning. **2.0.1**: in 1.1.0.8 an existing tag stopped telly at start-up | `settings:source-sort-key*` (fixed) |
-| `Favorites`, `FavoriteTag` | empty | accepted, no effect (as in 1.1.0.8) | `settings:source-favorites` |
 | `Username`, `Password` | empty | accepted, no effect with the `Custom` provider; put credentials into the URLs | `settings:source-credentials` |
-| `CacheFiles` | `false` | accepted, no effect (as in 1.1.0.8) | `settings:source-cache-files` |
-| `VideoOnDemand` | `false` | accepted, no effect | not tested |
+| `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand` | | **removed in 2.1.0** (no effect in 1.1.0.8); ignored like any unknown key, an old config still starts | `settings:source-removed-keys` |
 
 Several `[[Source]]` blocks are loaded one after the other (`settings:source-two-sources`).
 Upstream README examples use `Sort = ...`; the actual key is `SortKey`.
@@ -141,12 +139,11 @@ Upstream README examples use `Sort = ...`; the actual key is `SortKey`.
 | `--log.level` | `log.level` | |
 | `--log.requests` | `log.requests` | **2.0.0**: works (no effect in 1.1.0.8) |
 | `--version` | | prints version information |
-| `--discovery.*`, `--iptv.*`, `--filter.regex`, `--filter.regex-inclusive` | as named | deprecated in 1.1.0.8 (warning), still work |
+| `--discovery.*`, `--iptv.*`, `--filter.regex` | as named | deprecated in 1.1.0.8 (warning), still work |
 
 ## Not covered by `15-settings`
 
 * `FFMpeg` (own tests `20-stream`, `60-plex`), `Requests` (`10-differential`), Schedules Direct (`unit`).
-* `VideoOnDemand`, `--filter.regex-inclusive`: no effect in the code, not tested.
 * SSDP packets with a non-empty `Device-UUID` (`60-plex` compares SSDP with an empty UUID).
 * Gzip-compressed local files (only URLs are unpacked, as in the original).
 
@@ -156,5 +153,8 @@ Fixed in 2.0.0/2.0.1 (ADR-9): `--log.requests`, Schedules Direct, `Udpxy`, `Sort
 Still as in 1.1.0.8:
 
 * `Filter` with a missing `FilterKey` tag: the track is matched as empty string.
-* `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive`: accepted, no
-  effect (unfinished features of 1.1.0.8 without a defined behaviour).
+
+Removed in 2.1.0: `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand` (unfinished features of 1.1.0.8
+without a defined behaviour). Config files that still set them start unchanged; `/debug.json` no longer lists them.
+The deprecated flag `--filter.regex-inclusive` (no effect) is removed too: a command line that still passes it
+stops with `unknown flag`, exit 2.
