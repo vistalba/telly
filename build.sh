@@ -7,6 +7,9 @@
 #   REVISION     Image-Revision, bei jedem Rebuild mit geaenderten Inhalten erhoehen (Default: 1)
 #   EXTRA_CA     Optional: Pfad zu zusaetzlichem CA-Bundle (TLS-Proxy), wird als Build-Secret gereicht
 #   PUSH=1       Nach dem Build pushen
+#   PLATFORM     Zielplattform (Default: linux/amd64), z.B. linux/arm64 auf einem arm64-Host
+#   TAG_SUFFIX   Anhang an den Tag, z.B. -arm64 fuer Einzelplattform-Images vor dem Multi-Arch-Manifest
+#   PRINT_TAG=1  Nur den Tag ausgeben (fuer CI), nichts bauen
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,6 +24,10 @@ IMAGE_REPO="${IMAGE_REPO:-localhost/tellytv}"
 TAG="${TELLY_VERSION}-rust${PORT_VERSION}-rustc${RUST_VERSION}-alpine${ALPINE_VERSION}-r${REVISION}"
 
 [[ "$TAG" == *latest* ]] && { echo "latest ist verboten" >&2; exit 1; }
+if [[ "${PRINT_TAG:-0}" == "1" ]]; then echo "$TAG"; exit 0; fi
+PLATFORM="${PLATFORM:-linux/amd64}"
+IMAGE_SOURCE="${IMAGE_SOURCE:-https://github.com/vistalba/telly}"
+REF="${IMAGE_REPO}:${TAG}${TAG_SUFFIX:-}"
 
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || echo 1635868789)}"
 
@@ -32,19 +39,20 @@ fi
 docker buildx build \
   --load \
   --provenance=false \
-  --platform linux/amd64 \
+  --platform "$PLATFORM" \
   --build-arg SOURCE_DATE_EPOCH \
-  --label org.opencontainers.image.source=https://github.com/tellytv/telly \
+  --label org.opencontainers.image.source="$IMAGE_SOURCE" \
+  --label org.opencontainers.image.licenses=MIT \
   --label org.opencontainers.image.version="$TAG" \
   --label org.opencontainers.image.description="telly Rust port, drop-in for simonfr/tellytv" \
   "${secret_args[@]}" \
-  -t "${IMAGE_REPO}:${TAG}" \
+  -t "$REF" \
   .
 
-echo "${IMAGE_REPO}:${TAG}" > .last-image
-echo "Gebaut: ${IMAGE_REPO}:${TAG}"
-docker image inspect "${IMAGE_REPO}:${TAG}" --format 'ID={{.Id}} Size={{.Size}}'
+echo "$REF" > .last-image
+echo "Gebaut: $REF"
+docker image inspect "$REF" --format 'ID={{.Id}} Size={{.Size}}'
 
 if [[ "${PUSH:-0}" == "1" ]]; then
-  docker push "${IMAGE_REPO}:${TAG}"
+  docker push "$REF"
 fi

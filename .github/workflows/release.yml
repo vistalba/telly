@@ -1,0 +1,109 @@
+# Release: Git-Tag rust-v<Cargo-Version>-r<Revision> (z.B. rust-v1.1.0-8-r5) baut amd64 und arm64 nativ,
+# pusht nach ghcr.io/<owner>/telly (Multi-Arch, nie :latest), prueft mit den Deployment-ENVs und erstellt das GitHub-Release.
+name: release
+on:
+  push:
+    tags: ["rust-v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  IMAGE_REPO: ghcr.io/${{ github.repository_owner }}/telly
+jobs:
+  meta:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+      revision: ${{ steps.t.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: t
+        name: Tag pruefen und Image-Tag berechnen
+        run: |
+          ref="${GITHUB_REF_NAME}"
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [[ "$ref" =~ ^rust-v${ver//./\\.}-r([0-9]+)$ ]] || { echo "Tag $ref passt nicht zu rust-v${ver}-r<N>" >&2; exit 1; }
+          rev=${BASH_REMATCH[1]}
+          echo "revision=$rev" >> "$GITHUB_OUTPUT"
+          echo "tag=$(PRINT_TAG=1 REVISION=$rev ./build.sh)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: meta
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Login ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build und Push (${{ matrix.arch }})
+        run: |
+          IMAGE_REPO="${IMAGE_REPO,,}" PLATFORM=linux/${{ matrix.arch }} TAG_SUFFIX=-${{ matrix.arch }} \
+            REVISION=${{ needs.meta.outputs.revision }} PUSH=1 ./build.sh
+      - name: Smoke-Test (${{ matrix.arch }})
+        run: |
+          img=$(cat .last-image)
+          docker run --rm "$img" --version
+
+  publish:
+    needs: [meta, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Login ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Multi-Arch-Manifest
+        run: |
+          repo="${IMAGE_REPO,,}"; tag=${{ needs.meta.outputs.tag }}
+          docker buildx imagetools create -t "$repo:$tag" -t "$repo:${GITHUB_REF_NAME}" "$repo:$tag-amd64" "$repo:$tag-arm64"
+          docker buildx imagetools inspect "$repo:$tag"
+      - name: Smoke-Test mit den Deployment-ENVs (aus der Registry)
+        run: |
+          img="${IMAGE_REPO,,}:${{ needs.meta.outputs.tag }}"
+          docker network create t
+          docker run -d --name telly --network t -p 6077:6077 -v "$PWD/test/data:/media:ro" \
+            -e TZ=Europe/Zurich -e TELLY_IPTV_PLAYLIST=/media/list.m3u -e TELLY_WEB_LISTEN_ADDRESS=telly:6077 \
+            -e TELLY_IPTV_STREAMS=4 -e TELLY_DISCOVERY_FRIENDLYNAME=SwisscomTV -e TELLY_DISCOVERY_DEVICEID=12345678 "$img"
+          for i in $(seq 20); do curl -fsS -o /dev/null http://127.0.0.1:6077/lineup.json && break; sleep 1; done
+          docker logs telly
+          curl -fsS http://127.0.0.1:6077/discover.json | grep -q '"FriendlyName":"SwisscomTV"'
+          curl -fsS http://127.0.0.1:6077/discover.json | grep -q '"TunerCount":4'
+          test "$(curl -fsS http://127.0.0.1:6077/lineup.json | jq length)" -gt 0
+      - name: GitHub-Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="${IMAGE_REPO,,}"; tag=${{ needs.meta.outputs.tag }}
+          digest=$(docker buildx imagetools inspect "$repo:$tag" --format '{{json .Manifest}}' | jq -r .digest)
+          {
+            echo "Drop-in-Ersatz fuer \`docker.io/simonfr/tellytv:latest\`, reines Rust, amd64 und arm64."
+            echo
+            echo "## Image"
+            echo '```'
+            echo "$repo:$tag"
+            echo "$repo@$digest"
+            echo '```'
+            echo
+            echo "## Kubernetes"
+            echo "Im bestehenden Deployment nur \`image:\` tauschen:"
+            echo '```yaml'
+            echo "image: $repo:$tag"
+            echo '```'
+            echo
+            echo "## Hinweise"
+            echo "- Die Deployment-ENVs (\`TELLY_IPTV_PLAYLIST\`, \`TELLY_IPTV_STREAMS\`, \`TELLY_WEB_LISTEN_ADDRESS\`, \`TELLY_DISCOVERY_*\`) wirken, im Original-Image nicht. \`TELLY_ENV_COMPAT=false\` stellt das alte Verhalten her."
+            echo "- \`TELLY_WEB_LISTEN_ADDRESS=<hostname>:<port>\` bindet auf alle Interfaces am Port."
+            echo "- Details und Testnachweise: \`REPORT.md\`, \`DECISIONS.md\`."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md --target "$GITHUB_SHA"
