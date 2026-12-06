@@ -132,10 +132,10 @@ fn search(t: &[(String, Value)], path: &[&str]) -> Option<Value> {
             if i == path.len() {
                 return Some(v.clone());
             }
-            if let Value::Table(inner) = v {
-                if let Some(found) = search(inner, &path[i..]) {
-                    return Some(found);
-                }
+            if let Value::Table(inner) = v
+                && let Some(found) = search(inner, &path[i..])
+            {
+                return Some(found);
             }
         }
     }
@@ -196,10 +196,10 @@ impl Viper {
         }
         if self.automatic_env {
             for name in self.env_names(&key) {
-                if let Ok(v) = std::env::var(name) {
-                    if !v.is_empty() {
-                        return Some(Value::Str(v));
-                    }
+                if let Ok(v) = std::env::var(name)
+                    && !v.is_empty()
+                {
+                    return Some(Value::Str(v));
                 }
             }
         }
@@ -374,11 +374,11 @@ impl Viper {
             }
         }
         fn node(n: &Node, ind: usize, out: &mut String) {
-            if let Some(v) = &n.1 {
-                if n.0.is_empty() {
-                    val(v, ind, out);
-                    return;
-                }
+            if let Some(v) = &n.1
+                && n.0.is_empty()
+            {
+                val(v, ind, out);
+                return;
             }
             out.push_str("{\n");
             let len = n.0.len();

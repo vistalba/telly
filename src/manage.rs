@@ -190,16 +190,15 @@ fn check_preconditions(
             }
         }
     };
-    if ch == Cond::None {
-        if let Some(ius) = (req.header)("If-Unmodified-Since").filter(|s| !s.is_empty()) {
-            if let Some(t) = parse_http_time(&ius) {
-                ch = if modtime <= t {
-                    Cond::True
-                } else {
-                    Cond::False
-                };
-            }
-        }
+    if ch == Cond::None
+        && let Some(ius) = (req.header)("If-Unmodified-Since").filter(|s| !s.is_empty())
+        && let Some(t) = parse_http_time(&ius)
+    {
+        ch = if modtime <= t {
+            Cond::True
+        } else {
+            Cond::False
+        };
     }
     if ch == Cond::False {
         r.status = 412;
@@ -227,16 +226,17 @@ fn check_preconditions(
         Cond::True => {}
     }
     let mut range = (req.header)("Range").filter(|s| !s.is_empty());
-    if range.is_some() && (req.method == "GET" || req.method == "HEAD") {
-        if let Some(ir) = (req.header)("If-Range").filter(|s| !s.is_empty()) {
-            let ok = if ir.starts_with('"') || ir.starts_with("W/") {
-                false
-            } else {
-                parse_http_time(&ir) == Some(modtime)
-            };
-            if !ok {
-                range = None;
-            }
+    if range.is_some()
+        && (req.method == "GET" || req.method == "HEAD")
+        && let Some(ir) = (req.header)("If-Range").filter(|s| !s.is_empty())
+    {
+        let ok = if ir.starts_with('"') || ir.starts_with("W/") {
+            false
+        } else {
+            parse_http_time(&ir) == Some(modtime)
+        };
+        if !ok {
+            range = None;
         }
     }
     Ok((range, r))

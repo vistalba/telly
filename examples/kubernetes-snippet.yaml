@@ -1,10 +1,10 @@
-# Einzige Pflicht-Aenderung im bestehenden Deployment:
+# Only required change in the existing deployment; the securityContext is optional hardening (tested).
 spec:
   template:
     spec:
       containers:
       - name: telly
-        image: <REGISTRY>/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r6
+        image: ghcr.io/vistalba/telly:latest
         # Optional (getestet, auch mit dem alten Image rollback-faehig, da UID explizit gesetzt):
         securityContext:
           runAsNonRoot: true

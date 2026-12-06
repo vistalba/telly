@@ -1,15 +1,42 @@
-# Dependabot: Rust-Crates, Basis-Images (Dockerfile, Tag und Digest), GitHub Actions
+# Keeps dependencies current: Rust crates, GitHub Actions and the pinned base
+# images (tag and digest in Dockerfile). Patch and minor updates are merged
+# automatically once CI passes (dependabot-auto-merge.yml).
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
-    schedule: { interval: weekly }
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 0   # no waiting period for new versions (default: 3 days)
     groups:
-      cargo-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: docker
-    directory: /
-    schedule: { interval: weekly }
+      rust-crates:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 0   # no waiting period for new versions (default: 3 days)
+    ignore:
+      # The tag of this action is the MSRV toolchain (msrv job), not an action
+      # version; it is raised together with rust-version in Cargo.toml.
+      - dependency-name: dtolnay/rust-toolchain
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 0   # no waiting period for new versions (default: 3 days)
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]

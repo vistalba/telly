@@ -1,0 +1,14 @@
+telly (Rust port)
+Copyright (c) 2026 vistalba: Rust port of telly, https://github.com/vistalba/telly
+
+Based on telly 1.1.0.8 (https://github.com/tellytv/telly, commit 6208fd1),
+an IPTV proxy for Plex Live TV. Copyright (c) 2018 Tom Bowditch.
+
+Licensed under the MIT License, see LICENSE.
+
+The web interface under frontend/ is the prebuilt Angular frontend of telly
+1.1.0.8; its third-party licenses are listed in frontend/3rdpartylicenses.txt.
+The binary contains code of third-party Rust crates under permissive licenses
+(MIT, Apache-2.0, ISC, BSD, Unicode-3.0); see Cargo.lock for the exact list.
+The image additionally contains Alpine Linux packages (ffmpeg, tzdata,
+ca-certificates) under their own licenses.

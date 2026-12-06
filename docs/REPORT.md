@@ -1,8 +1,8 @@
 # REPORT telly in Rust (Branch `rust-port`)
 
 Reines Rust, kein Go-Code (der Go-Drop-in liegt weiter auf `main`).
-Image: `localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5`
-Build: `./build.sh` (Tag-Schema fest, nie `:latest`). Tests: `cd test && make test` (Last: `make perf`).
+Gemessenes Image: `1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5` (Branch `rust-port`).
+Build: `./build.sh` (lokal `localhost/telly:dev`), CI siehe unten. Tests: `cd test && make test` (Last: `make perf`).
 Rohausgaben: `test/results/*.txt`.
 
 ## Ergebnis
@@ -56,7 +56,7 @@ Beide Images mit Config-Datei **und** den 6 Deployment-ENVs (in Rust aktiv).
 Siehe `DECISIONS.md` ADR-7. Keine betrifft Plex, Probes oder das Deployment.
 
 ## Dependabot / CI
-`.github/dependabot.yml`: cargo (`/`), docker (`/`), github-actions.
+`.github/dependabot.yml`: cargo, docker, github-actions; täglich 05:00 Europe/Zurich, gruppiert, Patch/Minor per Auto-Merge (`dependabot-auto-merge.yml`).
 FROM-Zeilen literal mit Tag und Digest, `build.sh` und CI lesen die Versionen daraus (CI-Toolchain = Rust-Version im Dockerfile).
 CI `.github/workflows/rust.yml`: fmt, clippy `-D warnings`, test, cargo audit, Image-Build, Smoke-Test mit den Deployment-ENVs.
 CI auf GitHub (vistalba/telly, Branch rust-port): grün (Commit 0db9a22).
@@ -65,7 +65,6 @@ CI auf GitHub (vistalba/telly, Branch rust-port): grün (Commit 0db9a22).
 `cargo test`: 34 bestanden. `cargo clippy --all-targets -D warnings` und `cargo fmt --check` mit rust:1.100.1: sauber.
 
 ## Release
-Workflow `.github/workflows/release.yml`, ausgelöst durch die Datei `RELEASE` (Revision) auf `rust-port` oder einen Tag `rust-v<Cargo-Version>-r<Revision>`:
-baut amd64 und arm64 nativ, pusht `ghcr.io/vistalba/telly:<Tag-Schema>` und `:<Git-Tag>` (Multi-Arch, nie `:latest`),
-Smoke-Test mit den Deployment-ENVs aus der Registry, erstellt das GitHub-Release mit Image-Digest.
-Neues Release: Zahl in der Datei `RELEASE` erhöhen und auf `rust-port` pushen (oder Tag `rust-v<Version>-r<N>` pushen). Existiert das Release schon, passiert nichts.
+Seit dem Umbau auf `main`: `.github/workflows/docker.yml` baut bei jedem Push auf `main` amd64 und arm64 nativ und veröffentlicht
+`ghcr.io/vistalba/telly:latest` und `:sha-<commit>`; ein Tag `v1.2.3` erzeugt `:1.2.3`, `:1.2`, `:1` und ein GitHub-Release.
+Vorher (Branch `rust-port`, eingefroren): Releases `rust-v1.1.0-8-r5` und `rust-v1.1.0-8-r6`.

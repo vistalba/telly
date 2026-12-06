@@ -183,17 +183,17 @@ impl<'a> Reader<'a> {
                     return Ok(ch.to_string());
                 }
             }
-        } else if let Some(n) = self.name() {
-            if self.peek() == Some(';') {
-                self.next();
-                match n.as_str() {
-                    "lt" => return Ok("<".into()),
-                    "gt" => return Ok(">".into()),
-                    "amp" => return Ok("&".into()),
-                    "apos" => return Ok("'".into()),
-                    "quot" => return Ok("\"".into()),
-                    _ => {}
-                }
+        } else if let Some(n) = self.name()
+            && self.peek() == Some(';')
+        {
+            self.next();
+            match n.as_str() {
+                "lt" => return Ok("<".into()),
+                "gt" => return Ok(">".into()),
+                "amp" => return Ok("&".into()),
+                "apos" => return Ok("'".into()),
+                "quot" => return Ok("\"".into()),
+                _ => {}
             }
         }
         let raw = &self.s[start..self.pos];
@@ -259,21 +259,22 @@ impl<'a> Reader<'a> {
         let content = self.s[start..self.pos].to_string();
         self.advance(2);
         if target == "xml" {
-            if let Some(ver) = proc_param(&content, "version") {
-                if ver != "1.0" {
-                    return Err(format!(
-                        "xml: unsupported version {}; only version 1.0 is supported",
-                        crate::gofmt::go_quote(&ver)
-                    ));
-                }
+            if let Some(ver) = proc_param(&content, "version")
+                && ver != "1.0"
+            {
+                return Err(format!(
+                    "xml: unsupported version {}; only version 1.0 is supported",
+                    crate::gofmt::go_quote(&ver)
+                ));
             }
-            if let Some(enc) = proc_param(&content, "encoding") {
-                if !enc.is_empty() && !enc.eq_ignore_ascii_case("utf-8") {
-                    return Err(format!(
-                        "xml: encoding {} declared but Decoder.CharsetReader is nil",
-                        crate::gofmt::go_quote(&enc)
-                    ));
-                }
+            if let Some(enc) = proc_param(&content, "encoding")
+                && !enc.is_empty()
+                && !enc.eq_ignore_ascii_case("utf-8")
+            {
+                return Err(format!(
+                    "xml: encoding {} declared but Decoder.CharsetReader is nil",
+                    crate::gofmt::go_quote(&enc)
+                ));
             }
         }
         Ok(())

@@ -196,13 +196,13 @@ fn apply_env_compat(v: &mut Viper) {
 }
 
 fn validate_config(v: &Viper) -> Result<(), GoPanic> {
-    if v.is_set("filter.regexstr") {
-        if let Err(e) = regex::Regex::new(&v.get_string("filter.regex")) {
-            return Err(GoPanic::logrus(
-                "Error when compiling regex, is it valid?",
-                &[("error", e.to_string())],
-            ));
-        }
+    if v.is_set("filter.regexstr")
+        && let Err(e) = regex::Regex::new(&v.get_string("filter.regex"))
+    {
+        return Err(GoPanic::logrus(
+            "Error when compiling regex, is it valid?",
+            &[("error", e.to_string())],
+        ));
     }
     if !v.is_set("source") {
         log_warn!(
@@ -279,7 +279,10 @@ fn main() {
             GoPanic::logrus("fatal error while reading config file:", &[("error", e)]).crash();
         }
     }
-    apply_env_compat(&mut v);
+    // With -c the reference reads no environment variables at all; keep that.
+    if config_file.is_none() {
+        apply_env_compat(&mut v);
+    }
     let level = match Level::parse(&v.get_string("log.level")) {
         Ok(l) => l,
         Err(e) => GoPanic::logrus("error setting log level!", &[("error", e)]).crash(),
@@ -350,14 +353,14 @@ fn serve(v: &Viper, lineup: Arc<lineup::Lineup>) {
         gin_debug_print(gin_debug, &route_line(m, p, h, n));
     }
     let epg = lineup.build_epg("telly ").ok().map(Bytes::from);
-    if v.get_bool("discovery.ssdp") {
-        if let Err(e) = ssdp::setup(
+    if v.get_bool("discovery.ssdp")
+        && let Err(e) = ssdp::setup(
             &base,
             &v.get_string("discovery.device-friendly-name"),
             &v.get_string("discovery.device-uuid"),
-        ) {
-            logrus::with_error(Level::Error, "telly cannot advertise over ssdp", &e);
-        }
+        )
+    {
+        logrus::with_error(Level::Error, "telly cannot advertise over ssdp", &e);
     }
     let static_handler = "github.com/gin-gonic/gin.(*RouterGroup).createStaticHandler.func1";
     gin_debug_print(
@@ -389,15 +392,14 @@ fn serve(v: &Viper, lineup: Arc<lineup::Lineup>) {
     if env_compat_enabled()
         && std::env::var("TELLY_WEB_LISTEN_ADDRESS").ok().as_deref()
             == Some(v.get_string("web.listen-address").as_str())
+        && let Ok((host, port)) = web::split_host_port(&listen_addr)
+        && !host.is_empty()
+        && host.parse::<std::net::IpAddr>().is_err()
     {
-        if let Ok((host, port)) = web::split_host_port(&listen_addr) {
-            if !host.is_empty() && host.parse::<std::net::IpAddr>().is_err() {
-                log_info!(
-                    "TELLY_WEB_LISTEN_ADDRESS={listen_addr}: host name is not used for binding, listening on all interfaces, port {port}"
-                );
-                listen_addr = format!(":{port}");
-            }
-        }
+        log_info!(
+            "TELLY_WEB_LISTEN_ADDRESS={listen_addr}: host name is not used for binding, listening on all interfaces, port {port}"
+        );
+        listen_addr = format!(":{port}");
     }
     let listener = match web::listen(&listen_addr) {
         Ok(l) => l,

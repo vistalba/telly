@@ -42,10 +42,12 @@ Beleg: `test/02-env-mapping.sh` (A bis E).
 `#![forbid(unsafe_code)]`, Clippy `all = deny`, `cargo audit --deny warnings` in Test und CI,
 statisches musl-Binary, Runtime UID 65532, läuft mit `--read-only --cap-drop ALL`.
 
-## ADR-6 Dependabot
-Cargo (`/`), Docker (`/Dockerfile`), GitHub Actions. FROM-Zeilen sind literal mit Tag und Digest
-gepinnt, `build.sh` und die CI lesen die Versionen daraus (eine Quelle; CI-Toolchain = Rust-Version des Dockerfiles).
-CI (`.github/workflows/rust.yml`) prüft jeden Push und jeden Dependabot-PR.
+## ADR-6 Dependabot, CI, Release
+Wie im Repository udpxy-source-code: Dependabot täglich 05:00 Europe/Zurich (cargo, github-actions, docker), gruppiert,
+Patch/Minor per Auto-Merge nach grüner CI (`dependabot-auto-merge.yml`, optional Secret `AUTOMERGE_TOKEN`).
+FROM-Zeilen literal mit Tag und Digest. CI: `rust.yml` (fmt, clippy, test, MSRV 1.88, cargo audit),
+`docker.yml` (Differential-Tests gegen das Referenz-Image bei jedem Push/PR; auf `main` Multi-Arch-Image `:latest`, auf `v*`-Tags Versionen und Release).
+Branches: `main` (Release), `dev` (Entwicklung), `rust-port` (eingefrorener initialer Port).
 
 ## ADR-7 Bewusste Abweichungen zum Referenz-Image
 | Bereich | Referenz | Rust | Wirkung |

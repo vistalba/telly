@@ -1,43 +1,42 @@
-# CI: prueft jeden Push und jeden Dependabot-PR (Crates, Basis-Images, Actions).
 name: rust
+
 on:
   push:
   pull_request:
+
 permissions:
   contents: read
+
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: Toolchain (Version aus der FROM-Zeile im Dockerfile)
-        run: |
-          v=$(sed -n 's/^FROM rust:\([0-9.]*\)-alpine.*/\1/p' Dockerfile)
-          test -n "$v"
-          rustup toolchain install "$v" --profile minimal -c clippy,rustfmt
-          rustup default "$v"
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --release --all-targets -- -D warnings
-      - run: cargo test --locked --release
-      - name: cargo audit
-        run: cargo install --locked cargo-audit@0.23.0 && cargo audit --deny warnings
-  image:
-    needs: check
-    runs-on: ubuntu-24.04
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: No unsafe code
+        run: grep -q '^#!\[forbid(unsafe_code)\]' src/main.rs
+
+  msrv:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-        with: { fetch-depth: 1 }
-      - run: bash build.sh
-      - name: Smoke-Test mit den Deployment-ENVs (ohne Config-Datei)
-        run: |
-          img=$(cat .last-image)
-          docker run --rm "$img" --version
-          docker network create t
-          docker run -d --name telly --network t -p 6077:6077 -v "$PWD/test/data:/media:ro" \
-            -e TZ=Europe/Zurich -e TELLY_IPTV_PLAYLIST=/media/list.m3u -e TELLY_WEB_LISTEN_ADDRESS=telly:6077 \
-            -e TELLY_IPTV_STREAMS=4 -e TELLY_DISCOVERY_FRIENDLYNAME=SwisscomTV -e TELLY_DISCOVERY_DEVICEID=12345678 "$img"
-          for i in $(seq 20); do curl -fsS -o /dev/null http://127.0.0.1:6077/lineup.json && break; sleep 1; done
-          docker logs telly
-          curl -fsS http://127.0.0.1:6077/discover.json | tee /dev/stderr | grep -q '"FriendlyName":"SwisscomTV"'
-          curl -fsS http://127.0.0.1:6077/discover.json | grep -q '"TunerCount":4'
-          test "$(curl -fsS http://127.0.0.1:6077/lineup.json | jq length)" -gt 0
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked
+
+  audit:
+    # Known vulnerabilities, unmaintained and yanked crates (RustSec advisory database).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit --deny warnings

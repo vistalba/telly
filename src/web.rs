@@ -301,10 +301,10 @@ impl App {
 
     async fn handle(self: Arc<Self>, req: Req) -> Resp {
         let route = lookup(&req.method, &req.path);
-        if route.is_none() {
-            if let Some(to) = tsr(&req.method, &req.path) {
-                return self.redirect_tsr(&req, &to);
-            }
+        if route.is_none()
+            && let Some(to) = tsr(&req.method, &req.path)
+        {
+            return self.redirect_tsr(&req, &to);
         }
         // cors.New(corsCompatConfig())
         let origin = req.header("origin").unwrap_or_default();

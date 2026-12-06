@@ -15,7 +15,7 @@ $K create configmap telly-media --from-file="$DATA/list.m3u" --from-file="$DATA/
 $K create secret generic telly-toml --from-file="$DATA/telly.config.toml" --dry-run=client -o yaml | $K apply --server-side --force-conflicts -f - >/dev/null
 $K create configmap streamsrv-data --from-file="$DATA/streamserver.py" --from-file="$DATA/test.ts" --dry-run=client -o yaml | $K apply --server-side --force-conflicts -f - >/dev/null
 $K apply -f "$K8S/streamsrv.yaml" >/dev/null
-SECCTX=$(sed -n '/securityContext:/,$p' "$ROOT_DIR/kubernetes-snippet.yaml")
+SECCTX=$(sed -n '/securityContext:/,$p' "$ROOT_DIR/examples/kubernetes-snippet.yaml")
 render() { # render <image> [secctx]
   if [[ "${2:-}" == sec ]]; then sed "s#__IMAGE__#$1#" "$K8S/deployment.yaml" | awk -v s="$SECCTX" '/^#__SECURITYCONTEXT__/{print s; next} {print}'
   else sed "s#__IMAGE__#$1#; /^#__SECURITYCONTEXT__/d" "$K8S/deployment.yaml"; fi; }

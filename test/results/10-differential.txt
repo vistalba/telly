@@ -1,4 +1,4 @@
-REF=docker.io/simonfr/tellytv:latest NEW=localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5
+REF=docker.io/simonfr/tellytv:latest NEW=localhost/telly:dev
 IDENT  GET     /discover.json                   status=200/200 bytes=291/291
 IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
 IDENT  GET     /lineup.json                     status=200/200 bytes=571/571
@@ -80,8 +80,8 @@ level=info msg="Loading XMLTV from /media/epg.xml"
 level=info msg="Loaded 6 channels into the lineup from testsource"
 PASS: Logs identisch (ohne Zeitstempel/Latenz)
 --- Determinismus der Referenz: /epg.xml ueber 8 Neustarts des Referenz-Images
-      2 d85b7086fcaf3a9b767f114a86780aa5
-      6 f2b49300b1520645dcf2ffcfccb2a5bb
+      4 02bc27c7eef09d0955c2bb834359ee39
+      4 f2b49300b1520645dcf2ffcfccb2a5bb
 INFO: Referenz liefert epg.xml nicht deterministisch (Reihenfolge der programme)
 --- /metrics (nur informativ, nicht Teil des Vergleichs)
 ref: 63 Zeilen, new: 47 Zeilen

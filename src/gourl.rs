@@ -251,10 +251,10 @@ impl Url {
             if via_request {
                 return Err("invalid URI for request".into());
             }
-            if let Some(colon) = rest.find(':') {
-                if rest.find('/').is_none_or(|slash| colon < slash) {
-                    return Err("first path segment in URL cannot contain colon".into());
-                }
+            if let Some(colon) = rest.find(':')
+                && rest.find('/').is_none_or(|slash| colon < slash)
+            {
+                return Err("first path segment in URL cannot contain colon".into());
             }
         }
         if (!url.scheme.is_empty() || !via_request && !rest.starts_with("///"))
@@ -349,12 +349,11 @@ impl Url {
             if !path.is_empty() && !path.starts_with('/') && !self.host.is_empty() {
                 b.push('/');
             }
-            if b.is_empty() {
-                if let Some(i) = path.find(':') {
-                    if path[..i].find('/').is_none() {
-                        b.push_str("./");
-                    }
-                }
+            if b.is_empty()
+                && let Some(i) = path.find(':')
+                && path[..i].find('/').is_none()
+            {
+                b.push_str("./");
             }
             b.push_str(&path);
         }

@@ -34,6 +34,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     addgroup -S -g 65532 telly; \
     adduser -S -D -H -u 65532 -G telly -h /nonexistent -s /sbin/nologin telly
 COPY --from=builder --chown=0:0 --chmod=0755 /out/telly /telly
+COPY --chown=0:0 LICENSE NOTICE frontend/3rdpartylicenses.txt /usr/share/licenses/telly/
 WORKDIR /
 USER 65532:65532
 # 8080 wie Referenz-Image (nur Metadaten), 6077 ist der tatsaechliche Telly-Port

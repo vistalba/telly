@@ -388,13 +388,13 @@ fn dd_prog_type(prog_id: &str) -> Result<String, String> {
         }
     }
     for g in [4, 5] {
-        if let Some(m) = c.get(g) {
-            if go_atoi(m.as_str()).is_none() {
-                return Err(format!(
-                    "strconv.Atoi: parsing {}: invalid syntax",
-                    go_quote(m.as_str())
-                ));
-            }
+        if let Some(m) = c.get(g)
+            && go_atoi(m.as_str()).is_none()
+        {
+            return Err(format!(
+                "strconv.Atoi: parsing {}: invalid syntax",
+                go_quote(m.as_str())
+            ));
         }
     }
     Ok(item_type)
@@ -866,13 +866,14 @@ impl Lineup {
                         has_xmltv = true;
                     }
                 }
-                if (item_type == "SH" || item_type == "EP") && !has_xmltv {
-                    if let Some(d) = processed.date {
-                        processed.episode_nums.push(EpisodeNum {
-                            system: "original-air-date".into(),
-                            value: d.format_air_date(),
-                        });
-                    }
+                if (item_type == "SH" || item_type == "EP")
+                    && !has_xmltv
+                    && let Some(d) = processed.date
+                {
+                    processed.episode_nums.push(EpisodeNum {
+                        system: "original-air-date".into(),
+                        value: d.format_air_date(),
+                    });
                 }
                 programme_map
                     .entry(programme.channel.clone())
@@ -888,10 +889,10 @@ impl Lineup {
         if src.filter.is_empty() && include_only.is_empty() {
             return Ok(true);
         }
-        if let Some(v) = track.tags.get(&src.include_only_tag) {
-            if !include_only.is_empty() {
-                return Ok(include_only.contains(v));
-            }
+        if let Some(v) = track.tags.get(&src.include_only_tag)
+            && !include_only.is_empty()
+        {
+            return Ok(include_only.contains(v));
         }
         let re = match Regex::new(&src.filter) {
             Ok(r) => r,

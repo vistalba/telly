@@ -452,18 +452,18 @@ async fn read_request(c: &mut Conn) -> Result<Request, ReadErr> {
             req.chunked = true;
         }
     }
-    if let Some(cls) = req.header.values("Content-Length").cloned() {
-        if cls.len() > 1 {
-            let first = cls[0].trim_matches([' ', '\t']).to_string();
-            if cls[1..]
-                .iter()
-                .any(|c| c.trim_matches([' ', '\t']) != first)
-            {
-                return Err(ReadErr::Bad(None));
-            }
-            req.header.del("Content-Length");
-            req.header.add("Content-Length".into(), first);
+    if let Some(cls) = req.header.values("Content-Length").cloned()
+        && cls.len() > 1
+    {
+        let first = cls[0].trim_matches([' ', '\t']).to_string();
+        if cls[1..]
+            .iter()
+            .any(|c| c.trim_matches([' ', '\t']) != first)
+        {
+            return Err(ReadErr::Bad(None));
         }
+        req.header.del("Content-Length");
+        req.header.add("Content-Length".into(), first);
     }
     if req.chunked {
         req.content_length = -1;

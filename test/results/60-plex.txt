@@ -144,12 +144,12 @@ IDENT  GET /lineup_status.json curl/1.1 close  (203 Bytes)
 IDENT  GET /lineup_status.json curl/1.1 plex-header close  (203 Bytes)
 IDENT  GET /lineup_status.json HTTP/1.0  (184 Bytes)
 IDENT  HEAD /lineup_status.json close  (105 Bytes)
-IDENT* GET /auto/v10000 curl/1.1 close  (617672 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
-IDENT* GET /auto/v10000 curl/1.1 plex-header close  (617675 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
+IDENT* GET /auto/v10000 curl/1.1 close  (617450 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
+IDENT* GET /auto/v10000 curl/1.1 plex-header close  (617384 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
 IDENT  GET /auto/v10000 HTTP/1.0  (616909 Bytes)
 IDENT  HEAD /auto/v10000 close  (105 Bytes)
-IDENT* GET /auto/v10005 curl/1.1 close  (617669 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
-IDENT* GET /auto/v10005 curl/1.1 plex-header close  (617571 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
+IDENT* GET /auto/v10005 curl/1.1 close  (617633 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
+IDENT* GET /auto/v10005 curl/1.1 plex-header close  (617389 Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)
 IDENT  GET /auto/v10005 HTTP/1.0  (616909 Bytes)
 IDENT  HEAD /auto/v10005 close  (105 Bytes)
 IDENT  GET /auto/v99999 curl/1.1 close  (78 Bytes)
@@ -174,14 +174,15 @@ PASS: Plex-API (ffmpeg): alle Antworten byte-identisch
 ===== Stream ffmpeg: Kopf byteweise, Body
 IDENT  Kopf /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  Body /auto/v10000 ohne Chunk-Rahmen, erste 616828 Bytes (ref 616828, new 616828 empfangen)
-       Chunk-Groessen ref: [32768, 19872, 2632, 12032, 4512, 32768, 20248, 2068] new: [8836, 9964, 2048, 2048, 2048, 21868, 2048, 3028]
+       Chunk-Groessen ref: [8836, 14476, 3948, 2048, 16564, 32148, 16544, 6204] new: [8836, 4888, 2048, 3028, 4512, 3008, 2048, 11864]
 IDENT  Kopf /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  Body /auto/v10003 ohne Chunk-Rahmen, erste 616828 Bytes (ref 616828, new 616828 empfangen)
-       Chunk-Groessen ref: [27260, 32768, 32768, 14552, 2256, 3008, 2048, 10172] new: [8836, 12220, 2048, 2048, 2108, 2048, 16564, 2048]
+       Chunk-Groessen ref: [8836, 14476, 3008, 2048, 11864, 3384, 2048, 2048] new: [32768, 10848, 2256, 2048, 2048, 2672, 2048, 2048]
 PASS: Plex-Stream (ffmpeg): Kopf und Body byte-identisch
 
 ===== /epg.xml: Reihenfolge der Referenz je Prozessstart (Go-Map-Iteration)
-Referenz-Variante 765e9884f29c7811: 8x von 8 Starts
+Referenz-Variante 765e9884f29c7811: 7x von 8 Starts
+Referenz-Variante a0c3303c490fcd52: 1x von 8 Starts
 Neu (3 Starts): 765e9884f29c7811 765e9884f29c7811 765e9884f29c7811
 PASS: /epg.xml: neue Ausgabe ist byte-gleich einer Referenz-Variante (stabil ueber Starts)
 
