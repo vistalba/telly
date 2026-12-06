@@ -1,17 +1,23 @@
-# REPORT Rust-Port (Branch `rust-port`)
+# REPORT telly in Rust (Branch `rust-port`)
 
-Image: `localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3`
-Build: `rust/build.sh` (Tag-Schema fest, nie `:latest`). Tests: `cd test && make test IMPL=rust`.
-Rohausgaben: `test/results/rust/*.txt`.
+Reines Rust, kein Go-Code (der Go-Drop-in liegt weiter auf `main`).
+Image: `localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5`
+Build: `./build.sh` (Tag-Schema fest, nie `:latest`). Tests: `cd test && make test` (Last: `make perf`).
+Rohausgaben: `test/results/*.txt`.
 
 ## Ergebnis
 **Drop-in: ja.** Deployment unverändert, nur `image:` getauscht.
+Die Deployment-ENVs wirken jetzt (in der Referenz wirkungslos), siehe ADR-3. Mit Config-Datei und ENVs sind alle Plex-Antworten byte-identisch zur Referenz.
 
 ## Beweise
 | Test | Ergebnis | Datei |
 |---|---|---|
-| ENV-Mapping (6 Deployment-ENVs) | identisch zur Referenz (wirken dort nicht); Opt-in `TELLY_ENV_COMPAT=true` setzt alle 6 | 02-env-mapping.txt |
-| Differential Basis | 24/24 Endpunkte identisch (Status, Header, Body), Logs identisch | 10-differential.txt |
+| ENVs ohne Config (A) | Rust: SwisscomTV, 4 Tuner, ID 12345678, 6 Sender aus der m3u, Bind 0.0.0.0:6077. Referenz: ignoriert, 0 Sender | 02-env-mapping.txt |
+| ENVs = viper-Schreibweise der Referenz (B) | gleiche Wirkung | 02-env-mapping.txt |
+| Opt-out `TELLY_ENV_COMPAT=false` (C) | identisch zur Referenz | 02-env-mapping.txt |
+| K8s: `telly` = Service-Name, nicht Pod-IP (D) | startet, über Pod-IP 200 | 02-env-mapping.txt |
+| Config mit gleicher m3u + `TELLY_IPTV_PLAYLIST` (E) | 6 Sender, nicht doppelt | 02-env-mapping.txt |
+| Differential (Engine, mit Opt-out für gleiche effektive Eingaben) Basis | 24/24 Endpunkte identisch (Status, Header, Body), Logs identisch | 10-differential.txt |
 | Differential Full-Daten + Randfälle | 85/85 identisch, Logs identisch | 10-differential.txt |
 | Debug-Logs | identisch bis auf Zeile "Build context" (Compiler-Version) | 10-differential.txt |
 | Startfehler | 9/9 gleiche Meldung, Exit 2 | 10-differential.txt |
@@ -23,7 +29,7 @@ Rohausgaben: `test/results/rust/*.txt`.
 | unsafe | `#![forbid(unsafe_code)]` | 30-security.txt |
 | non-root / read-only / cap-drop ALL | UID 65532, Lineup, Rescan und ffmpeg-Stream ok | 30-security.txt |
 | Zeitzone | Logs in Europe/Zurich (+01:00), EPG unverändert | 40-timezone.txt |
-| K8s (kind) Original-Manifest, nur image | Probes grün, 300 s Soak mit Last (970 Requests, 0 Fehler), Restarts 0 | 50-k8s.txt |
+| K8s (kind) Original-Manifest, nur image | Probes grün, 300 s Soak mit Last, Speicher-Peak 5 MiB, Restarts 0 | 50-k8s.txt |
 | K8s securityContext | grün | 50-k8s.txt |
 | Rollback auf Referenz und wieder vorwärts | grün | 50-k8s.txt |
 
@@ -31,24 +37,29 @@ Rohausgaben: `test/results/rust/*.txt`.
 | Image | CPU | Working Set | Peak |
 |---|---|---|---|
 | Referenz | ca. 3 mCPU | 6 bis 7 MiB | 7 MiB |
-| Go neu | ca. 3 mCPU | ca. 8 MiB | 9 MiB |
 | Rust | ca. 1.5 mCPU | ca. 2 MiB | 4 bis 5 MiB |
 
-Image-Grösse (unkomprimiert): Referenz 135 MB, Go neu 249 MB, Rust 220 MB. Der Grossteil ist ffmpeg (Alpine 3.25).
+Image-Grösse (unkomprimiert): Referenz 135 MB, Rust 220 MB. Der Grossteil ist ffmpeg (Alpine 3.25).
 
 ## Plex
-- Alle Endpunkte, die Plex für HDHomeRun nutzt (`/discover.json`, `/lineup_status.json`, `/lineup.json`, `/device.xml`, `/epg.xml`, `/auto/vN`) sind byte-identisch zum Referenz-Image.
-- SSDP-Announcements: im Code wie go-ssdp nachgebaut, im Test nicht gegen die Referenz verglichen (**ungeprüft**).
-- Ein Stream aus der m3u-Datei wird im Cluster abgespielt und kommt byte-identisch an.
-- **Ungeprüft:** echter Plex-Server Ende-zu-Ende. Ein Plex Media Server (1.43.6) lief im Test, er verweigert die Tuner-API (`/media/grabbers/devices`) ohne Plex-Konto mit 403. Für die DVR-Funktion braucht es ausserdem Plex Pass.
+Test `60-plex`: Anfragen wie Plex Media Server 1.43.6 (libcurl, Pfade aus dem Plex-Binary), rohe TCP-Antworten verglichen, nur `Date` maskiert.
+Beide Images mit Config-Datei **und** den 6 Deployment-ENVs (in Rust aktiv).
+- Plex-API (`/discover.json`, `/lineup_status.json`, `/lineup.json`, `/device.xml`, `/auto/vN`, ...) in redirect- und ffmpeg-Modus: byte-identisch.
+- HTTP-Randfälle (Keep-Alive, HEAD, HTTP/1.0, Fehlerantworten 400/431/501/505): byte-identisch.
+- Stream ffmpeg: Kopf und Nutzdaten byte-identisch (Chunk-Grenzen schon in der Referenz zufällig).
+- `/epg.xml`: byte-gleich der häufigsten Referenz-Variante (Referenz-Reihenfolge je Start zufällig).
+- SSDP (M-SEARCH-Antwort, NOTIFY): byte-identisch.
+- Ein Stream aus der m3u wird im Cluster abgespielt und kommt byte-identisch an (`50-k8s`).
+- **Ungeprüft:** echter Plex-Server Ende-zu-Ende (Tuner-API braucht Plex-Konto, DVR braucht Plex Pass).
 
 ## Abweichungen
 Siehe `DECISIONS.md` ADR-7. Keine betrifft Plex, Probes oder das Deployment.
 
-## Dependabot
-`.github/dependabot.yml`: cargo (`/rust/app`), docker (`/rust`, `/`), gomod (`/overlay`), github-actions.
-FROM-Zeilen literal mit Tag und Digest, `build.sh` liest Versionen daraus.
-CI `.github/workflows/rust.yml` (fmt, clippy, test, cargo audit, Image-Build und Smoke-Test). **Ungeprüft:** Die CI ist hier nicht gelaufen, es gibt kein GitHub-Remote.
+## Dependabot / CI
+`.github/dependabot.yml`: cargo (`/`), docker (`/`), github-actions.
+FROM-Zeilen literal mit Tag und Digest, `build.sh` und CI lesen die Versionen daraus (CI-Toolchain = Rust-Version im Dockerfile).
+CI `.github/workflows/rust.yml`: fmt, clippy `-D warnings`, test, cargo audit, Image-Build, Smoke-Test mit den Deployment-ENVs.
+CI auf GitHub (vistalba/telly, Branch rust-port): grün (Commit 0db9a22).
 
 ## Unit-Tests / Lints
-`cargo test`: 32 bestanden. `cargo clippy --all-targets -D warnings`: sauber. `cargo fmt --check`: sauber.
+`cargo test`: 34 bestanden. `cargo clippy --all-targets -D warnings` und `cargo fmt --check` mit rust:1.100.1: sauber.

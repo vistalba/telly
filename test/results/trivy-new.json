@@ -3,30 +3,30 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a24942-ba13-744a-8dd7-2e0f18d4b49f",
-  "CreatedAt": "2026-12-06T02:50:39.507284069Z",
-  "ArtifactID": "sha256:2853a9cc8beaea6504f1622eed2a183e264a4424125339d435c9eb5319ecbaaa",
+  "ReportID": "01a24953-b6a8-7359-9792-b74e7d9f922c",
+  "CreatedAt": "2026-12-06T03:09:12.744222407Z",
+  "ArtifactID": "sha256:98c4edab2054ef3822cf9510eedc709dbec443bd337ea968b579b0ff2c0bfab3",
   "ArtifactName": "/img.tar",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 156007424,
+    "Size": 156011520,
     "OS": {
       "Family": "alpine",
       "Name": "3.25.0"
     },
-    "ImageID": "sha256:358c7cfd67c9d03ff719d6899e1804db199b41406158a534adafaa2e47f8bf9b",
+    "ImageID": "sha256:54e3e4cffdc37e9503094860f064b14aac0b546a7f2aafd6672b68907c2cd133",
     "DiffIDs": [
       "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7",
       "sha256:dba84d331144cca78ac299862cd8f9517cb2e53795e433b906f89232cabf8782",
-      "sha256:4776dc73ba903938efd50c6fc97310b5d203e3272f1696d476434540b156ba45"
+      "sha256:edbb377f6cbd71ddbbf260824a9e8f60ee56f7e3e8614dd9f724301448f53cde"
     ],
     "RepoTags": [
-      "localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r4"
+      "localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5"
     ],
-    "Reference": "localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r4",
+    "Reference": "localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5",
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2026-12-05T19:38:08Z",
+      "created": "2026-12-06T02:48:37Z",
       "history": [
         {
           "created": "2026-12-04T01:25:37.117036296Z",
@@ -40,35 +40,35 @@
           "empty_layer": true
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "RUN /bin/sh -c set -e;     if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca \u003e /tmp/ca.crt; export SSL_CERT_FILE=/tmp/ca.crt; fi;     apk upgrade --no-cache;     apk add --no-cache ca-certificates tzdata ffmpeg;     rm -f /tmp/ca.crt;     addgroup -S -g 65532 telly;     adduser -S -D -H -u 65532 -G telly -h /nonexistent -s /sbin/nologin telly # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "COPY --chown=0:0 --chmod=0755 /out/telly /telly # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "WORKDIR /",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "USER 65532:65532",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "EXPOSE map[6077/tcp:{} 8080/tcp:{}]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-12-05T19:38:08Z",
+          "created": "2026-12-06T02:48:37Z",
           "created_by": "ENTRYPOINT [\"/telly\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -80,7 +80,7 @@
         "diff_ids": [
           "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7",
           "sha256:dba84d331144cca78ac299862cd8f9517cb2e53795e433b906f89232cabf8782",
-          "sha256:4776dc73ba903938efd50c6fc97310b5d203e3272f1696d476434540b156ba45"
+          "sha256:edbb377f6cbd71ddbbf260824a9e8f60ee56f7e3e8614dd9f724301448f53cde"
         ]
       },
       "config": {
@@ -93,7 +93,7 @@
         "Labels": {
           "org.opencontainers.image.description": "telly Rust port, drop-in for simonfr/tellytv",
           "org.opencontainers.image.source": "https://github.com/tellytv/telly",
-          "org.opencontainers.image.version": "1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r4"
+          "org.opencontainers.image.version": "1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5"
         },
         "User": "65532:65532",
         "WorkingDir": "/",
@@ -115,9 +115,9 @@
         "DiffID": "sha256:dba84d331144cca78ac299862cd8f9517cb2e53795e433b906f89232cabf8782"
       },
       {
-        "Size": 5594112,
-        "Digest": "sha256:ce46a2bfc7e65b88bc1902b46b299f2e743af64682aa39348b35108e9cbce392",
-        "DiffID": "sha256:4776dc73ba903938efd50c6fc97310b5d203e3272f1696d476434540b156ba45"
+        "Size": 5598208,
+        "Digest": "sha256:fa1c23a931f8b94f36e6faabcd9ae7b86df05df66f6d5eaf8a1020284070755d",
+        "DiffID": "sha256:edbb377f6cbd71ddbbf260824a9e8f60ee56f7e3e8614dd9f724301448f53cde"
       }
     ]
   },

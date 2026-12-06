@@ -1,2 +1,2 @@
-kubelet stats: cpu=2.28m workingSet=6.6Mi rss=5.4Mi
-cgroup: mem_limit=64Mi mem_usage=8Mi mem_peak=8Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 134 nr_throttled 8 throttled_time 434584832 nr_bursts 0 burst_time 0 
+kubelet stats: cpu=2.46m workingSet=7.1Mi rss=5.9Mi
+cgroup: mem_limit=64Mi mem_usage=7Mi mem_peak=7Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 139 nr_throttled 8 throttled_time 410012854 nr_bursts 0 burst_time 0 
