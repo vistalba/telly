@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""SSDP: M-SEARCH an ein Ziel senden, Antworten sammeln; zusaetzlich NOTIFY-Pakete mitschneiden.
-Aufruf: ssdpprobe.py <ziel-ip> <sekunden>"""
+"""SSDP: send M-SEARCH to a target, collect the replies; also capture NOTIFY packets.
+Usage: ssdpprobe.py <target-ip> <seconds>"""
 import socket, struct, sys, time
 target, secs = sys.argv[1], float(sys.argv[2])
 out = []
-# NOTIFY (Multicast) mitschneiden
+# capture NOTIFY (multicast)
 m = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
 m.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 m.bind(("", 1900))
