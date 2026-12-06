@@ -62,7 +62,9 @@ variant() {
   echo "== $name"
   if [[ $up != 0 ]]; then
     # neither (or only one) serves: both must fail the same way
-    if [[ $up == 3 ]] && diff <(sed '/^panic: /q' "$OUT/$name-log-ref.txt") <(sed '/^panic: /q' "$OUT/$name-log-new.txt") >/dev/null; then
+    # DNS error texts depend on the resolver configuration and are approximated (ADR-7, logs only)
+    startnorm() { sed -E '/^panic: /q; s/(lookup [^ ]+) on [0-9.:]+: /\1: /' "$1"; }
+    if [[ $up == 3 ]] && diff <(startnorm "$OUT/$name-log-ref.txt") <(startnorm "$OUT/$name-log-new.txt") >/dev/null; then
       pass "$name: both refuse to start, same message"; else fail "$name: start-up differs (up=$up)"; diff "$OUT/$name-log-ref.txt" "$OUT/$name-log-new.txt" | head -10 || true; fi
     rmc s-ref s-new; return
   fi
