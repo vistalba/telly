@@ -8,7 +8,7 @@ User documentation: [`README.md`](README.md). This file is for developers and co
   Every response Plex sees is byte-identical to the reference image; the differential tests in
   `test/` are the measure, not the Go source alone.
 * Deployment ENVs work (deliberate difference, `TELLY_ENV_COMPAT=false` restores the reference).
-* Pure Rust, `#![forbid(unsafe_code)]`, clippy clean with `-D warnings`, `cargo audit` clean.
+* Pure Rust, `#![forbid(unsafe_code)]`, clippy clean with `-D warnings`, `cargo deny check` clean (deny.toml).
 * No secrets or real streams in code, tests, logs or images.
 
 ## Branches

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Differential-Vergleich zweier Telly-Instanzen. Vergleicht Status, Header und Body byte-genau.
-Normalisierung: Date und Last-Modified (Zeitstempel, in Go = Anfragezeit) werden ignoriert,
-die zufaellige multipart-Boundary wird vereinheitlicht. --extended: zusaetzliche Randfaelle."""
+"""Differential comparison of two telly instances: status, headers and body byte for byte.
+Normalised: Date and Last-Modified (time stamps, request time in Go) are ignored, the random
+multipart boundary is unified. --extended: additional edge cases."""
 import sys, json, http.client
 REF = ("127.0.0.1", int(sys.argv[1])); NEW = ("127.0.0.1", int(sys.argv[2]))
 CASES = [
@@ -69,6 +69,6 @@ for m, p, h in CASES:
             out.append(f"    header ref: {a[1]}"); out.append(f"    header new: {b[1]}")
         if a[2] != b[2]:
             out.append(f"    body ref: {a[2][:300]!r}"); out.append(f"    body new: {b[2][:300]!r}")
-print("\n".join(out)); print("IDENT* = identisch nach Sortierung der <programme>-Elemente (Reihenfolge ist schon in der Referenz zufaellig)")
-print(f"Faelle: {len(CASES)}, identisch: {len(CASES)-failed}, abweichend: {failed}")
+print("\n".join(out)); print("IDENT* = identical after sorting the <programme> elements (the order is random in the reference already)")
+print(f"cases: {len(CASES)}, identical: {len(CASES)-failed}, different: {failed}")
 sys.exit(1 if failed else 0)

@@ -1,16 +1,16 @@
-Host UTC jetzt: 2026-12-06T07:59
-ref erster Logeintrag: time="2026-12-06T07:59:27Z"
-ref zoneinfo im Image: ls: /usr/share/zoneinfo/Europe/Zurich: No such file or directory
-new erster Logeintrag: time="2026-12-06T08:59:27+01:00"
-new zoneinfo im Image: /usr/share/zoneinfo/Europe/Zurich
-PASS: new: Log-Zeitstempel in Europe/Zurich (+01:00)
-INFO: ref ignoriert TZ (kein tzdata im Referenz-Image), Zeitstempel in UTC
-Zeitdifferenz ref/new (absolut): 0 s (nur Darstellung unterscheidet sich)
-epg bytes 1151/1151, roh identisch=True, kanonisch identisch=True
-PASS: EPG-Zeiten identisch (TZ veraendert epg.xml nicht)
+Host UTC now: 2026-12-06T08:42
+ref first log entry: time="2026-12-06T08:42:23Z"
+ref zoneinfo in the image: ls: /usr/share/zoneinfo/Europe/Zurich: No such file or directory
+new first log entry: time="2026-12-06T09:42:24+01:00"
+new zoneinfo in the image: /usr/share/zoneinfo/Europe/Zurich
+PASS: new: log time stamps in Europe/Zurich (+01:00)
+INFO: ref ignores TZ (no tzdata in the reference image), time stamps in UTC
+time difference ref/new (absolute): 1 s (only the notation differs)
+epg bytes 1151/1151, raw identical=True, canonically identical=True
+PASS: EPG times identical (TZ does not change epg.xml)
 start="20261205200000 +0000"
 start="20261205210000 +0100"
 start="20261206060000 +0000"
---- ohne TZ: neues Image loggt UTC
+--- without TZ: the new image logs UTC
 UTC
 CET

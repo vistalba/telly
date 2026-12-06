@@ -1,70 +1,66 @@
-# REPORT telly in Rust (Branch `rust-port`)
+# Report: telly 2.0.0 (Rust)
 
-Reines Rust, kein Go-Code (der Go-Drop-in liegt weiter auf `main`).
-Gemessenes Image: `1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5` (Branch `rust-port`).
-Build: `./build.sh` (lokal `localhost/telly:dev`), CI siehe unten. Tests: `cd test && make test` (Last: `make perf`).
-Rohausgaben: `test/results/*.txt`.
+Measured images: `localhost/telly:2.0.0` (full, default) and `localhost/telly:2.0.0-slim`, built from branch `dev`
+with `./build.sh`. Reference: `docker.io/simonfr/tellytv@sha256:f94143a7...21ce6` (`:latest`, 2022-01-17).
+Tests: `cd test && make test` (load test: `make perf`). Raw output: `test/results/*.txt`.
 
-## Ergebnis
-**Drop-in: ja.** Deployment unverändert, nur `image:` getauscht.
-Die Deployment-ENVs wirken jetzt (in der Referenz wirkungslos), siehe ADR-3. Mit Config-Datei und ENVs sind alle Plex-Antworten byte-identisch zur Referenz.
+## Result
+**Drop-in: yes.** Deployment unchanged, only `image:` replaced.
+The deployment ENVs take effect (no effect in the reference), see ADR-3. With config file and ENVs every Plex
+response is byte-identical to the reference. Changes against the reference beyond ADR-3 only affect logs
+(`--log.requests`) and setups with Schedules Direct credentials or HTTPS sources (ADR-9).
 
-## Beweise
-| Test | Ergebnis | Datei |
+## Evidence
+| Test | Result | File |
 |---|---|---|
-| ENVs ohne Config (A) | Rust: SwisscomTV, 4 Tuner, ID 12345678, 6 Sender aus der m3u, Bind 0.0.0.0:6077. Referenz: ignoriert, 0 Sender | 02-env-mapping.txt |
-| ENVs = viper-Schreibweise der Referenz (B) | gleiche Wirkung | 02-env-mapping.txt |
-| Opt-out `TELLY_ENV_COMPAT=false` (C) | identisch zur Referenz | 02-env-mapping.txt |
-| K8s: `telly` = Service-Name, nicht Pod-IP (D) | startet, über Pod-IP 200 | 02-env-mapping.txt |
-| Config mit gleicher m3u + `TELLY_IPTV_PLAYLIST` (E) | 6 Sender, nicht doppelt | 02-env-mapping.txt |
-| Differential (Engine, mit Opt-out für gleiche effektive Eingaben) Basis | 24/24 Endpunkte identisch (Status, Header, Body), Logs identisch | 10-differential.txt |
-| Differential Full-Daten + Randfälle | 85/85 identisch, Logs identisch | 10-differential.txt |
-| Debug-Logs | identisch bis auf Zeile "Build context" (Compiler-Version) | 10-differential.txt |
-| Startfehler | 9/9 gleiche Meldung, Exit 2 | 10-differential.txt |
-| `--help`, `--version` | identisch (ausser Go-Version-Zeile) | 10-differential.txt |
-| Stream redirect (Plex-Pfad `/auto/vN`) | byte-identisch zur Quelle, 301 + Location identisch, 5. Verbindung identisch behandelt | 20-stream.txt |
-| Stream ffmpeg | Status/Content-Type identisch, ffprobe gleiche Streams/Frames, 5 parallele identisch | 20-stream.txt |
-| trivy HIGH/CRITICAL | Referenz 121/17, Rust **0/0** | trivy-summary.txt |
-| cargo audit (RustSec, inkl. unmaintained) | 0 Advisories | cargo-audit.txt |
+| ENVs without config (A) | Rust: SwisscomTV, 4 tuners, ID 12345678, 6 channels from the M3U, bind 0.0.0.0:6077. Reference: ignored, 0 channels | 02-env-mapping.txt |
+| ENVs = viper notation of the reference (B) | same effect | 02-env-mapping.txt |
+| Opt-out `TELLY_ENV_COMPAT=false` (C) | identical to the reference | 02-env-mapping.txt |
+| K8s: `telly` = service name, not pod IP (D) | starts, 200 via pod IP | 02-env-mapping.txt |
+| Config with the same M3U + `TELLY_IPTV_PLAYLIST` (E) | 6 channels, no duplicates | 02-env-mapping.txt |
+| Differential, base data | 24/24 endpoints identical (status, headers, body), logs identical | 10-differential.txt |
+| Differential, full data + edge cases | 85/85 identical, logs identical | 10-differential.txt |
+| Debug logs | identical except the "Build context" line (compiler version) | 10-differential.txt |
+| Start-up errors | 9/9 same message, exit 2 | 10-differential.txt |
+| `--help`, `--version` | identical (except the Go version line) | 10-differential.txt |
+| `--log.requests` | new: request lines logged; reference: none (fix, ADR-9) | 10-differential.txt |
+| Stream redirect (Plex path `/auto/vN`) | byte-identical to the source, 301 + Location identical, 5th connection handled identically | 20-stream.txt |
+| Stream ffmpeg | status/Content-Type identical, ffprobe same streams/frames, 5 parallel identical | 20-stream.txt |
+| trivy HIGH/CRITICAL | reference 121/17, full **0/0**, slim **0/0** | trivy-summary.txt |
+| cargo deny (advisories incl. unmaintained/yanked, licenses, bans, sources) | ok | cargo-deny.txt |
 | unsafe | `#![forbid(unsafe_code)]` | 30-security.txt |
-| non-root / read-only / cap-drop ALL | UID 65532, Lineup, Rescan und ffmpeg-Stream ok | 30-security.txt |
-| Zeitzone | Logs in Europe/Zurich (+01:00), EPG unverändert | 40-timezone.txt |
-| K8s (kind) Original-Manifest, nur image | Probes grün, 300 s Soak mit Last, Speicher-Peak 5 MiB, Restarts 0 | 50-k8s.txt |
-| K8s securityContext | grün | 50-k8s.txt |
-| Rollback auf Referenz und wieder vorwärts | grün | 50-k8s.txt |
+| non-root / read-only / cap-drop ALL | UID 65532, lineup, rescan and ffmpeg stream ok | 30-security.txt |
+| Time zone | logs in Europe/Zurich (+01:00), EPG unchanged | 40-timezone.txt |
+| Plex wire level | see below, 6/6 | 60-plex.txt |
+| K8s (kind) original manifest, only image changed | probes green, 300 s soak under load, memory peak 5 MiB, restarts 0 | 50-k8s.txt |
+| K8s securityContext, rollback to reference and forward | green | 50-k8s.txt |
+| Slim variant | no ffmpeg, UID 65532, read-only, 6 channels, `/auto/v10000` 301 | CI job drop-in (smoke test) |
+| Unit tests | 39 passed (incl. Schedules Direct against a mock server) | `cargo test` |
+| fmt, clippy `-D warnings` (rustc 1.100.1), build with MSRV 1.88 | clean | `rust.yml` |
 
-## Ressourcen (K8s, gleiche Last, Limits 50m/64Mi)
-| Image | CPU | Working Set | Peak |
+## Resources (K8s, same load, limits 50m/64Mi)
+| Image | CPU | Working set | Peak |
 |---|---|---|---|
-| Referenz | ca. 3 mCPU | 6 bis 7 MiB | 7 MiB |
-| Rust | ca. 1.5 mCPU | ca. 2 MiB | 4 bis 5 MiB |
+| Reference | about 3 mCPU | 6 to 7 MiB | 7 MiB |
+| Rust 2.0.0 | 1.5 to 1.8 mCPU | 2 to 4 MiB | 5 MiB |
 
-Image-Grösse (unkomprimiert): Referenz 135 MB, Rust 220 MB. Der Grossteil ist ffmpeg (Alpine 3.25).
+Image size (uncompressed): reference 135 MB, full 222 MB (mostly ffmpeg), slim 26 MB.
 
 ## Plex
-Test `60-plex`: Anfragen wie Plex Media Server 1.43.6 (libcurl, Pfade aus dem Plex-Binary), rohe TCP-Antworten verglichen, nur `Date` maskiert.
-Beide Images mit Config-Datei **und** den 6 Deployment-ENVs (in Rust aktiv).
-- Plex-API (`/discover.json`, `/lineup_status.json`, `/lineup.json`, `/device.xml`, `/auto/vN`, ...) in redirect- und ffmpeg-Modus: byte-identisch.
-- HTTP-Randfälle (Keep-Alive, HEAD, HTTP/1.0, Fehlerantworten 400/431/501/505): byte-identisch.
-- Stream ffmpeg: Kopf und Nutzdaten byte-identisch (Chunk-Grenzen schon in der Referenz zufällig).
-- `/epg.xml`: byte-gleich der häufigsten Referenz-Variante (Referenz-Reihenfolge je Start zufällig).
-- SSDP (M-SEARCH-Antwort, NOTIFY): byte-identisch.
-- Ein Stream aus der m3u wird im Cluster abgespielt und kommt byte-identisch an (`50-k8s`).
-- **Ungeprüft:** echter Plex-Server Ende-zu-Ende (Tuner-API braucht Plex-Konto, DVR braucht Plex Pass).
+Test `60-plex`: requests as sent by Plex Media Server 1.43.6 (libcurl, paths from the Plex binary), raw TCP responses
+compared, only `Date` masked. Both images with config file **and** the 6 deployment ENVs.
+- Plex API (`/discover.json`, `/lineup_status.json`, `/lineup.json`, `/device.xml`, `/auto/vN`, ...) in redirect and ffmpeg mode: byte-identical.
+- HTTP edge cases (keep-alive, HEAD, HTTP/1.0, error responses 400/431/501/505): byte-identical.
+- ffmpeg stream: head and payload byte-identical (chunk boundaries are random in the reference already).
+- `/epg.xml`: byte-identical to the most frequent reference variant (reference order random per start).
+- SSDP (M-SEARCH response, NOTIFY): byte-identical.
+- A stream from the M3U is played in the cluster and arrives byte-identical (`50-k8s`).
+- Real Plex server end to end: confirmed by the operator in their cluster with 1.1.0.8-rust r6; not repeated for 2.0.0: **unverified**.
+- Schedules Direct against the real service: **unverified** (no account).
 
-## Abweichungen
-Siehe `DECISIONS.md` ADR-7. Keine betrifft Plex, Probes oder das Deployment.
+## Differences
+See `DECISIONS.md` ADR-7. None affects Plex, probes or the deployment.
 
-## Dependabot / CI
-`.github/dependabot.yml`: cargo, docker, github-actions; täglich 05:00 Europe/Zurich, gruppiert, Patch/Minor per Auto-Merge (`dependabot-auto-merge.yml`).
-FROM-Zeilen literal mit Tag und Digest, `build.sh` und CI lesen die Versionen daraus (CI-Toolchain = Rust-Version im Dockerfile).
-CI `.github/workflows/rust.yml`: fmt, clippy `-D warnings`, test, cargo audit, Image-Build, Smoke-Test mit den Deployment-ENVs.
-CI auf GitHub (vistalba/telly, Branch rust-port): grün (Commit 0db9a22).
-
-## Unit-Tests / Lints
-`cargo test`: 34 bestanden. `cargo clippy --all-targets -D warnings` und `cargo fmt --check` mit rust:1.100.1: sauber.
-
-## Release
-Seit dem Umbau auf `main`: `.github/workflows/docker.yml` baut bei jedem Push auf `main` amd64 und arm64 nativ und veröffentlicht
-`ghcr.io/vistalba/telly:latest` und `:sha-<commit>`; ein Tag `v1.2.3` erzeugt `:1.2.3`, `:1.2`, `:1` und ein GitHub-Release.
-Vorher (Branch `rust-port`, eingefroren): Releases `rust-v1.1.0-8-r5` und `rust-v1.1.0-8-r6`.
+## CI and release
+See `README.md` (Development) and ADR-6/ADR-10. Releases: tag `v<version>` on `main`.
+Before 2.0.0 (branch `rust-port`, frozen): releases `rust-v1.1.0-8-r5` and `rust-v1.1.0-8-r6`.

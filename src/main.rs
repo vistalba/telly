@@ -15,6 +15,7 @@ mod m3u;
 mod manage;
 mod metrics;
 mod panic;
+mod sd;
 mod ssdp;
 mod viper;
 mod web;
@@ -324,7 +325,9 @@ fn serve(v: &Viper, lineup: Arc<lineup::Lineup>) {
     let device_xml = web::device_xml(&d);
     log_debug!("creating webserver routes");
     let gin_debug = v.get_string("log.level") == "debug";
-    let log_requests = v.get_bool("log.logrequests");
+    // telly 1.1.0.8 read the non-existent key "log.logrequests", so --log.requests,
+    // TELLY_LOG_REQUESTS and [Log] Requests never had an effect.
+    let log_requests = v.get_bool("log.requests") || v.get_bool("log.logrequests");
     let n = if log_requests { 5 } else { 4 };
     if gin_debug {
         use std::io::Write;

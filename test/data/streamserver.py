@@ -1,5 +1,5 @@
 # Lokaler Test-Stream-Server: liefert data/test.ts gedrosselt unter /streamN.ts aus.
-# Zaehlt parallele und gesamte Verbindungen (GET /stats).
+# Counts parallel and total connections (GET /stats).
 import http.server, socketserver, threading, time, json, os, sys
 TS = open(os.path.join(os.path.dirname(__file__), "test.ts"), "rb").read()
 RATE = int(os.environ.get("RATE", "131072"))  # Bytes/s

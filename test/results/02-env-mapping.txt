@@ -1,24 +1,24 @@
-== A) Deployment-ENVs (underscore), keine Config
+== A) deployment ENVs (underscore), no config
 level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_DISCOVERY_DEVICEID, TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME"
 level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
 level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
 ref: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077
 new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
-Referenz ignoriert die ENVs (viper ohne Key-Replacer), Rust wendet sie an.
-PASS: A: Rust setzt alle 6 Deployment-ENVs um (Bind auf alle Interfaces, Port 6077)
-== B) Gleiche Werte mit viper-Schreibweise (Punkt/Bindestrich), von beiden gelesen
+The reference ignores the ENVs (viper without key replacer), Rust applies them.
+PASS: A: Rust applies all 6 deployment ENVs (binds all interfaces, port 6077)
+== B) same values in viper notation (dot/dash), read by both
 ref: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
 new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
-PASS: B: identisch
-PASS: A=B: Deployment-ENVs ergeben in Rust dieselbe Wirkung wie die Referenz mit viper-Schreibweise
-== C) Opt-out TELLY_ENV_COMPAT=false: Verhalten wie Referenz
+PASS: B: identical
+PASS: A=B: deployment ENVs in Rust have the same effect as viper notation in the reference
+== C) opt-out TELLY_ENV_COMPAT=false: behaves like the reference
 ref: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077
 new: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077
-PASS: C: Opt-out identisch zur Referenz
-== D) Kubernetes: 'telly' ist der Service-Name und loest NICHT auf den Pod auf
-new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077, Pod-IP 172.19.0.3 /lineup.json: 200
-PASS: D: startet und ist ueber Pod-IP erreichbar (Probes, Plex)
-== E) Config-Datei mit derselben M3U plus TELLY_IPTV_PLAYLIST: keine doppelten Sender
+PASS: C: opt-out identical to the reference
+== D) Kubernetes: 'telly' is the service name and does NOT resolve to the pod
+new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077, pod IP 172.19.0.3 /lineup.json: 200
+PASS: D: starts and is reachable via pod IP (probes, Plex)
+== E) config file with the same M3U plus TELLY_IPTV_PLAYLIST: no duplicate channels
 level=info msg="iptv.playlist /media/list.m3u is already configured as a source, not adding the legacy provider"
 new: FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=0.0.0.0:6077
-PASS: E: 6 Sender, nicht doppelt
+PASS: E: 6 channels, no duplicates

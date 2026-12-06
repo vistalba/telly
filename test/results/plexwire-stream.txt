@@ -1,6 +1,6 @@
-IDENT  Kopf /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
-IDENT  Body /auto/v10000 ohne Chunk-Rahmen, erste 616828 Bytes (ref 616828, new 616828 empfangen)
-       Chunk-Groessen ref: [8836, 14476, 3948, 2048, 16564, 32148, 16544, 6204] new: [8836, 4888, 2048, 3028, 4512, 3008, 2048, 11864]
-IDENT  Kopf /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
-IDENT  Body /auto/v10003 ohne Chunk-Rahmen, erste 616828 Bytes (ref 616828, new 616828 empfangen)
-       Chunk-Groessen ref: [8836, 14476, 3008, 2048, 11864, 3384, 2048, 2048] new: [32768, 10848, 2256, 2048, 2048, 2672, 2048, 2048]
+IDENT  head /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
+IDENT  body /auto/v10000 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
+       chunk sizes ref: [17672, 32768, 25324, 6392, 2048, 23144, 32768, 26264] new: [8836, 14476, 4888, 12032, 2256, 2444, 2048, 2048]
+IDENT  head /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
+IDENT  body /auto/v10003 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
+       chunk sizes ref: [8836, 14476, 3948, 2048, 22580, 15416, 2256, 2048] new: [8836, 14476, 3948, 2048, 10924, 7896, 3760, 2048]

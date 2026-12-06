@@ -1,4 +1,4 @@
-# Test-Stream-Server im Cluster (synthetischer TS-Stream), damit /auto/v<N> im Cluster abspielbar ist
+# Test stream server in the cluster (synthetic TS stream), so /auto/v<N> can be played in the cluster
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: streamsrv}

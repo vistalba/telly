@@ -1,15 +1,17 @@
-# Gemeinsame Hilfsfunktionen fuer alle Tests
+# Shared helpers for all tests
 set -euo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 DATA="$TEST_DIR/data"
 RESULTS="${RESULTS:-$TEST_DIR/results}"
 mkdir -p "$RESULTS"
-REF_IMAGE="${REF_IMAGE:-docker.io/simonfr/tellytv:latest}"
+# Reference: docker.io/simonfr/tellytv:latest as of 2022-01-17, pinned by digest (CI uses a mirror on ghcr.io)
+REF_DIGEST=sha256:f94143a7d666a1aa952f3922080a70d3c1825d4251777a9a86cf776561e21ce6
+REF_IMAGE="${REF_IMAGE:-docker.io/simonfr/tellytv@$REF_DIGEST}"
 NEW_IMAGE="${NEW_IMAGE:-$(cat "$ROOT_DIR/.last-image" 2>/dev/null || true)}"
 NET=tellytest
-[[ -n "$NEW_IMAGE" ]] || { echo "NEW_IMAGE unbekannt, zuerst ./build.sh ausfuehren" >&2; exit 1; }
-# Exakt die ENVs aus dem Deployment
+[[ -n "$NEW_IMAGE" ]] || { echo "NEW_IMAGE unknown, run ./build.sh first" >&2; exit 1; }
+# Exactly the environment variables of the deployment
 DEPLOY_ENV=(-e TZ=Europe/Zurich -e TELLY_IPTV_PLAYLIST=/media/list.m3u -e TELLY_WEB_LISTEN_ADDRESS=telly:6077
             -e TELLY_IPTV_STREAMS=4 -e TELLY_DISCOVERY_FRIENDLYNAME=SwisscomTV -e TELLY_DISCOVERY_DEVICEID=12345678)
 curl() { command curl --noproxy '*' "$@"; }

@@ -1,68 +1,97 @@
-# Entscheidungen (ADR) Rust-Port
+# Decisions (ADR), Rust port
 
-Quelle: tellytv/telly 1.1.0.8 (Commit 6208fd1), Verhalten gemessen am Referenz-Image `docker.io/simonfr/tellytv:latest`.
-Massstab: Differential-Test gegen das Referenz-Image (`test/10-differential.sh`), nicht der Go-Quellcode allein.
+Source: tellytv/telly 1.1.0.8 (commit 6208fd1), behaviour measured against the reference image
+`docker.io/simonfr/tellytv:latest` (digest pinned in `test/lib.sh`).
+Yardstick: differential tests against the reference image (`test/10-differential.sh`), not the Go source alone.
 
-## ADR-1 Eine Crate, kein FFI
-Kompletter Neubau als ein Binary (Crate an der Repo-Wurzel). Keine cgo- oder Go-Bridge, kein Go-Code im Branch.
-Der Go-Drop-in (gepatchtes Original) bleibt auf `main`.
-Grund: Go-Abhängigkeiten (gin, viper, logrus, packr) sind unmaintained; FFI würde sie mitschleppen.
+## ADR-1 One crate, no FFI
+Complete rewrite as one binary (crate at the repository root). No cgo or Go bridge, no Go code.
+The earlier Go drop-in (patched original) remains in the Git history (commit 7d64a82).
+Reason: the Go dependencies (gin, viper, logrus, packr) are unmaintained; FFI would keep them.
 
-## ADR-2 Byte-genaue Kompatibilität statt "idiomatisch"
-Alles, was Plex, Probes oder Logs-Parser sehen, ist nachgebaut:
-Routing inkl. Trailing-Slash-Redirects (gin), CORS-Verhalten, 404-Text, Header-Reihenfolge, Chunked ab 2048 Bytes,
-XML-Einrückung (encoding/xml), JSON-Feldreihenfolge, FileServer-Semantik (/manage), Logformat (logrus), Flags (pflag),
-Config (viper/mapstructure inkl. weak decode), Fehlermeldungen beim Start, Exit-Codes.
-Beleg: 24/24 Basis-Fälle und 85/85 Full-Daten-Fälle identisch, 9/9 Startfehler identisch.
+## ADR-2 Byte-exact compatibility instead of "idiomatic"
+Everything Plex, probes or log parsers see is rebuilt:
+routing incl. trailing-slash redirects (gin), CORS behaviour, 404 text, header order, chunked from 2048 bytes,
+XML indentation (encoding/xml), JSON field order, FileServer semantics (/manage), log format (logrus), flags (pflag),
+config (viper/mapstructure incl. weak decode), start-up error messages, exit codes.
+Evidence: 24/24 base cases and 85/85 full-data cases identical, 9/9 start-up errors identical.
 
-## ADR-3 Deployment-ENVs wirken (Default), Opt-out möglich
-Im Referenz-Image wirken die 6 Deployment-ENVs nicht (Viper ohne Key-Replacer, nur `TELLY_IPTV.PLAYLIST` usw. würden gelesen).
-Rust wendet sie standardmässig an: `TELLY_IPTV_PLAYLIST`, `TELLY_IPTV_STREAMS`, `TELLY_WEB_LISTEN_ADDRESS`, `TELLY_WEB_BASE_ADDRESS`,
-`TELLY_DISCOVERY_FRIENDLYNAME`, `TELLY_DISCOVERY_DEVICEID` und jedes weitere `TELLY_<SEKTION>_<KEY>`. Die Punkt-Schreibweise gilt weiter.
-Priorität wie Viper: Flag > ENV > Config-Datei > Default.
-- `TELLY_WEB_LISTEN_ADDRESS=<hostname>:<port>` (Deployment: `telly:6077`): `telly` ist in Kubernetes der Service-Name und löst
-  nicht auf die Pod-IP auf. Rust bindet deshalb auf alle Interfaces am angegebenen Port (Log-Zeile). IP-Literale werden exakt verwendet.
-- `TELLY_IPTV_PLAYLIST` zeigt auf dieselbe Datei wie eine `[[Source]]` der Config: kein zusätzlicher Legacy-Provider (sonst doppelte Sender für Plex).
-  Zeigt sie auf eine andere Datei, wird sie wie in Viper als zusätzliche Quelle geladen.
-- `TELLY_ENV_COMPAT=false` stellt das Referenzverhalten her (ENVs ignoriert).
-Beleg: `test/02-env-mapping.sh` (A bis E).
+## ADR-3 Deployment ENVs take effect (default), opt-out available
+In the reference image the 6 deployment ENVs have no effect (viper without key replacer; only `TELLY_IPTV.PLAYLIST` etc. would be read).
+Rust applies them by default: `TELLY_IPTV_PLAYLIST`, `TELLY_IPTV_STREAMS`, `TELLY_WEB_LISTEN_ADDRESS`, `TELLY_WEB_BASE_ADDRESS`,
+`TELLY_DISCOVERY_FRIENDLYNAME`, `TELLY_DISCOVERY_DEVICEID` and every other `TELLY_<SECTION>_<KEY>`. The dot notation still works.
+Priority as in viper: flag > ENV > config file > default.
+- `TELLY_WEB_LISTEN_ADDRESS=<hostname>:<port>` (deployment: `telly:6077`): in Kubernetes `telly` is the service name and does
+  not resolve to the pod IP. Rust therefore binds to all interfaces on the given port (log line). IP literals are used as given.
+- `TELLY_IPTV_PLAYLIST` pointing to the same file as a `[[Source]]` of the config: no additional legacy provider (otherwise Plex
+  sees duplicate channels). A different file is loaded as an additional source, as in viper.
+- `TELLY_ENV_COMPAT=false` restores the reference behaviour (ENVs ignored).
+Evidence: `test/02-env-mapping.sh` (A to E).
 
-## ADR-4 Laufzeit
-- HTTP: eigene HTTP/1.x-Schicht auf tokio (`gohttp.rs`), Nachbau von Go 1.17 `net/http`: Request-Parsing und Fehlerantworten (400/431/501/505/417),
-  `chunkWriter.writeHeader` (Header-Reihenfolge, Content-Length vs. chunked, Connection-Logik), 2048-Byte-Puffer, Chunk-Grössen in Kleinbuchstaben-Hex,
-  Keep-Alive, Pipelining, Request-Body-Verwerfen (256 KB). Grund: hyper schreibt Chunk-Grössen gross (`D99` statt `d99`) und ordnet
-  `Content-Length: 0`/`Connection: close` anders; beides nicht konfigurierbar. Plex-Antworten müssen byte-identisch sein.
-- Stream: Nachbau von gin `c.Stream` + `io.Copy` (32 KB Lesepuffer) in den 2048-Byte-bufio, Flush am Ende.
-- Upstream-Requests (Playlist, EPG): reqwest blocking mit rustls (ring), User-Agent `Go-http-client/1.1`.
-- ffmpeg-Modus: `ffmpeg -i <uri> -codec copy -f mpegts pipe:1`, Prozess wird bei Client-Abbruch beendet.
-- SSDP: wie go-ssdp (Gruppe 239.255.255.250:1900, Alive alle 15 s). Socket auf 0.0.0.0:1900 wie Go `listenDatagram` bei Multicast-Adresse.
-- Zeit: jiff (TZ-Variable und /usr/share/zoneinfo). chrono ersetzt, da RUSTSEC-2026-0543 (unmaintained).
+## ADR-4 Runtime
+- HTTP: own HTTP/1.x layer on tokio (`gohttp.rs`), a rebuild of Go 1.17 `net/http`: request parsing and error responses (400/431/501/505/417),
+  `chunkWriter.writeHeader` (header order, Content-Length vs. chunked, connection logic), 2048-byte buffer, chunk sizes in lower-case hex,
+  keep-alive, pipelining, discarding request bodies (256 KB). Reason: hyper writes chunk sizes in upper case (`D99` instead of `d99`) and
+  orders `Content-Length: 0`/`Connection: close` differently; neither is configurable. Plex responses must be byte-identical.
+- Stream: rebuild of gin `c.Stream` + `io.Copy` (32 KB read buffer) into the 2048-byte bufio, flush at the end.
+- Upstream requests (playlist, EPG, Schedules Direct): reqwest blocking with rustls (ring provider, installed once at first use),
+  user agent `Go-http-client/1.1`.
+- ffmpeg mode: `ffmpeg -i <uri> -codec copy -f mpegts pipe:1`, the process ends when the client disconnects.
+- SSDP: as go-ssdp (group 239.255.255.250:1900, alive every 15 s). Socket on 0.0.0.0:1900 like Go `listenDatagram` for a multicast address.
+- Time: jiff (TZ variable and /usr/share/zoneinfo). chrono replaced because of RUSTSEC-2026-0543 (unmaintained).
 
-## ADR-5 Sicherheit
-`#![forbid(unsafe_code)]`, Clippy `all = deny`, `cargo audit --deny warnings` in Test und CI,
-statisches musl-Binary, Runtime UID 65532, läuft mit `--read-only --cap-drop ALL`.
+## ADR-5 Security
+`#![forbid(unsafe_code)]`, clippy `all = deny`, `cargo deny` (advisories incl. unmaintained and yanked, licenses, bans,
+sources; `deny.toml`) in tests and CI, static musl binary, runtime UID 65532, runs with `--read-only --cap-drop ALL`.
+Published images carry SBOM and provenance attestations (BuildKit), a GitHub artifact attestation and a trivy scan
+(code scanning).
 
-## ADR-6 Dependabot, CI, Release
-Wie im Repository udpxy-source-code: Dependabot täglich 05:00 Europe/Zurich (cargo, github-actions, docker), gruppiert,
-Patch/Minor per Auto-Merge nach grüner CI (`dependabot-auto-merge.yml`, optional Secret `AUTOMERGE_TOKEN`).
-FROM-Zeilen literal mit Tag und Digest. CI: `rust.yml` (fmt, clippy, test, MSRV 1.88, cargo audit),
-`docker.yml` (Differential-Tests gegen das Referenz-Image bei jedem Push/PR; auf `main` Multi-Arch-Image `:latest`, auf `v*`-Tags Versionen und Release).
-Branches: `main` (Release), `dev` (Entwicklung), `rust-port` (eingefrorener initialer Port).
+## ADR-6 Dependabot, CI, release
+As in the repository udpxy-source-code: Dependabot daily 05:00 Europe/Zurich (cargo, github-actions, docker), grouped,
+patch/minor auto-merged after green CI (`dependabot-auto-merge.yml`, optional secret `AUTOMERGE_TOKEN`).
+FROM lines literal with tag and digest. CI: `rust.yml` (fmt, clippy, tests with the toolchain from `rust-toolchain.toml`,
+MSRV 1.88, cargo deny), `docker.yml` (differential tests against the reference image on every push and pull request;
+native amd64/arm64 builds per variant pushed by digest, tags from `docker/metadata-action`; weekly rebuild of `:latest`;
+on `v*` tags versions and a GitHub release), `reference.yml` (mirror of the reference image, see ADR-10).
+Branches: `main` (release), `dev` (development), `rust-port` (frozen initial port).
 
-## ADR-7 Bewusste Abweichungen zum Referenz-Image
-| Bereich | Referenz | Rust | Wirkung |
+## ADR-7 Deliberate differences to the reference image
+| Area | Reference | Rust | Effect |
 |---|---|---|---|
-| `/metrics` | enthält `go_*` (Go-Runtime) | ohne `go_*`, sonst gleiche Namen inkl. `process_*` | nur Monitoring, Plex unberührt |
-| `--version`, Debug-Log "Build context" | `go1.17.6` | `rustc<version>` | nur Text |
-| Schedules Direct | unterstützt | nicht unterstützt, Warnung im Log | Deployment nutzt es nicht (ungeprüft für andere Setups) |
-| Panics | Go-Stacktrace | Meldung ohne Stacktrace | nur Logs |
-| EPG-Reihenfolge | je Prozessstart zufällig (Go-Map, gemessen: 3 Varianten in 8 Starts) | immer die häufigste Referenz-Variante, byte-gleich | Test: Ausgabe muss einer Referenz-Variante entsprechen |
-| Chunk-Grenzen im ffmpeg-Stream | abhängig vom Pipe-Füllstand, schon von Abruf zu Abruf verschieden | gleicher Mechanismus (32 KB-Lesen, 2048-bufio) | Kopf und Nutzdaten byte-identisch |
-| EPG-Serialisierung | pro Request | einmal beim Scan | gleicher Inhalt |
-| Netzwerk-Fehlertexte | Go-net-Texte | angenähert | nur Logs |
-| Deployment-ENVs | wirkungslos | wirken (ADR-3) | gewollt: m3u und Tuner-Anzahl aus dem Deployment |
-| SortKey-Panic bei ungültigem Feld | Go-reflect-Panic | angenähert | nur bei Fehlkonfiguration |
+| `/metrics` | includes `go_*` (Go runtime) | without `go_*`, otherwise same names incl. `process_*` | monitoring only, Plex unaffected |
+| `--version`, debug log "Build context" | `go1.17.6` | `rustc<version>` | text only |
+| Schedules Direct | panics or drops data on errors (ADR-9) | fixed (ADR-9) | only with Schedules Direct credentials |
+| `--log.requests` | no effect (ADR-9) | logs requests | logs only, off by default |
+| Panics | Go stack trace | message without stack trace | logs only |
+| EPG order | random per process start (Go map, measured: 3 variants in 8 starts) | always the most frequent reference variant, byte-identical | test: output must equal one reference variant |
+| Chunk boundaries in the ffmpeg stream | depend on the pipe fill level, differ from request to request | same mechanism (32 KB reads, 2048 bufio) | headers and payload byte-identical |
+| EPG serialisation | per request | once per scan | same content |
+| Network error texts | Go net texts | approximated | logs only |
+| Deployment ENVs | no effect | applied (ADR-3) | intended: M3U and tuner count from the deployment |
+| SortKey panic on an invalid field | Go reflect panic | approximated | only with a misconfiguration |
 
-## ADR-8 Skill-Werkzeuge
-`rust-anything` (`app record`/`replay`, `obligations --check`) ist in dieser Umgebung nicht verfügbar: **ungeprüft**.
-Ersatz: Differential-Test gegen das laufende Referenz-Image (record/replay über HTTP, 85 Fälle + Logs + Startfehler).
+## ADR-8 Skill tools
+`rust-anything` (`app record`/`replay`, `obligations --check`) is not available in this environment: **unverified**.
+Replacement: differential tests against the running reference image (record/replay over HTTP, 85 cases + logs + start-up errors).
+
+## ADR-9 Fixes of original bugs (2.0.0)
+- **Schedules Direct** (`src/sd.rs`): port of the parts of `go.schedulesdirect` telly used (API 20141201: `POST /token` with
+  the SHA-1 hex of the password, `/programs` in chunks of 5000, `/metadata/programs` in chunks of 500 with the 10-character
+  program ID prefix, header `token`). Fixes: a failed login or request logs an error and the XMLTV data is used as is
+  (original: panic at start-up or dropped source); programmes the service does not know or with an invalid `dd_progid` are kept
+  (original: dropped); titles, keywords and descriptions merged without duplicates; ratings in stable order; absolute artwork
+  URLs kept. Evidence: unit tests against a local mock server (`lineup::tests::schedules_direct_augmentation`, `sd::tests`).
+  Against the real service: **unverified** (no account).
+- **`--log.requests`**: telly 1.1.0.8 read the key `log.logrequests`, which no flag, ENV or config key sets. Now `log.requests`
+  (`--log.requests`, `TELLY_LOG_REQUESTS`, `[Log] Requests`) and `log.logrequests` both enable the gin-style request log.
+  Evidence: `test/10-differential.sh` ("--log.requests logs requests").
+- **HTTPS sources**: reqwest is built with `rustls-no-provider`; without an installed crypto provider every HTTPS playlist,
+  guide or Schedules Direct request panicked. The ring provider is now installed once (`lineup::init_tls`).
+  Evidence: `lineup::tests::playlist_over_http` and the Schedules Direct tests use the same client set-up.
+
+## ADR-10 Versioning and reference image
+- Own Semantic Versioning from 2.0.0 (1.x would be confused with telly 1.1.0.8). `--version` stays empty as in the reference
+  image (built without version ldflags), so the CLI output remains identical. Changes: `CHANGELOG.md`.
+- The reference image is pinned by digest in `test/lib.sh`. `reference.yml` copies it with the same digest to
+  `ghcr.io/<owner>/telly-reference`; the drop-in job uses the mirror when it can pull it, else Docker Hub.
+- Image variants: `full` (default, with ffmpeg) and `slim` (`-slim` tags, without ffmpeg, redirect mode only).

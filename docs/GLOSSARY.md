@@ -1,10 +1,11 @@
-# Glossar
+# Glossary
 
-- **Referenz-Image**: `docker.io/simonfr/tellytv:latest` (Go 1.17.6, Alpine 3.15). Verhaltensmassstab.
-- **Drop-in**: Deployment unverändert, nur `image:` getauscht.
-- **Differential-Test**: gleiche Requests an Referenz und neues Image, Antworten (Status, Header, Body) und Logs vergleichen.
-- **Lineup**: Kanalliste, die Plex über `/lineup.json` liest (HDHomeRun-Emulation).
-- **Discovery**: `/discover.json`, `/device.xml` und SSDP, damit Plex den Tuner findet.
-- **Stream-Modus**: `redirect` (301 auf Upstream) oder `ffmpeg` (Remux nach MPEG-TS).
-- **ENV-Compat**: `TELLY_ENV_COMPAT=true`, wirkt auf `TELLY_<SECTION>_<KEY>`-Variablen.
-- **Full-Daten**: erweiterter Testdatensatz mit Randfällen (`test/data/full`).
+- **Reference image**: `docker.io/simonfr/tellytv:latest` (Go 1.17.6, Alpine 3.15), pinned by digest. Behavioural yardstick.
+- **Drop-in**: deployment unchanged, only `image:` replaced.
+- **Differential test**: same requests to the reference and the new image; responses (status, headers, body) and logs are compared.
+- **Lineup**: channel list Plex reads from `/lineup.json` (HDHomeRun emulation).
+- **Discovery**: `/discover.json`, `/device.xml` and SSDP, so Plex finds the tuner.
+- **Stream mode**: `redirect` (301 to the upstream URL) or `ffmpeg` (remux to MPEG-TS).
+- **ENV compat**: `TELLY_ENV_COMPAT=true` (default), applies `TELLY_<SECTION>_<KEY>` variables.
+- **Full data**: extended test data set with edge cases (`test/data/full`).
+- **Slim**: image variant without ffmpeg (`-slim` tags).

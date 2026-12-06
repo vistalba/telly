@@ -1,4 +1,4 @@
-# Test-Konfiguration (keine echten Zugangsdaten, keine echten Streams)
+# Test configuration (no real credentials, no real streams)
 [Discovery]
   Device-Auth = "telly123"
   Device-ID = "12345678"

@@ -1,0 +1,34 @@
+name: reference
+
+# Mirrors the reference image docker.io/simonfr/tellytv (digest pinned in
+# test/lib.sh) to ghcr.io/<owner>/telly-reference, so the drop-in tests keep
+# working if the image disappears from Docker Hub. The digest stays the same
+# (verified below). Run manually once; the monthly run is idempotent.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 1 * *"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copy reference image (digest preserved)
+        env:
+          MIRROR: ghcr.io/${{ github.repository_owner }}/telly-reference
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          digest=$(sed -n 's/^REF_DIGEST=//p' test/lib.sh)
+          test -n "$digest"
+          skopeo --version
+          skopeo copy --all --preserve-digests --dest-creds "${{ github.actor }}:$TOKEN" \
+            "docker://docker.io/simonfr/tellytv@$digest" "docker://$MIRROR:1.1.0.8"
+          got="sha256:$(skopeo inspect --raw --creds "${{ github.actor }}:$TOKEN" "docker://$MIRROR:1.1.0.8" | sha256sum | cut -d' ' -f1)"
+          echo "expected $digest, mirror $got"
+          test "$got" = "$digest"

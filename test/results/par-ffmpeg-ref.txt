@@ -3,4 +3,4 @@ conn=2 ch=10001 http=200 redirect= bytes=616828
 conn=3 ch=10002 http=200 redirect= bytes=616828
 conn=4 ch=10003 http=200 redirect= bytes=616828
 conn=5 ch=10004 http=200 redirect= bytes=616828
-Stream-Server: max_parallel=5 total=5
+Stream server: max_parallel=5 total=5

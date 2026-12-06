@@ -1,11 +1,11 @@
-REF=docker.io/simonfr/tellytv:latest NEW=localhost/telly:dev
+REF=docker.io/simonfr/tellytv@sha256:f94143a7d666a1aa952f3922080a70d3c1825d4251777a9a86cf776561e21ce6 NEW=localhost/telly:2.0.0
 IDENT  GET     /discover.json                   status=200/200 bytes=291/291
 IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
 IDENT  GET     /lineup.json                     status=200/200 bytes=571/571
 IDENT  GET     /lineup.xml                      status=200/200 bytes=956/956
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
-IDENT  GET     /epg.xml                         status=200/200 bytes=1151/1151
+IDENT* GET     /epg.xml                         status=200/200 bytes=1151/1151
 IDENT  GET     /debug.json                      status=200/200 bytes=363/363
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
@@ -23,10 +23,10 @@ IDENT  GET     /manage/                         status=200/200 bytes=513/513
 IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
-IDENT* = identisch nach Sortierung der <programme>-Elemente (Reihenfolge ist schon in der Referenz zufaellig)
-Faelle: 24, identisch: 24, abweichend: 0
-PASS: Differential-Test: alle Endpunkte identisch
---- Log t-ref (Zeitstempel entfernt)
+IDENT* = identical after sorting the <programme> elements (the order is random in the reference already)
+cases: 24, identical: 24, different: 0
+PASS: Differential test: all endpoints identical
+--- Log t-ref (time stamps removed)
 level=info msg="telly is preparing to go live (version=, branch=, revision=)"
 level=info msg="Loading M3U from /media/list.m3u"
 level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
@@ -52,7 +52,7 @@ level=error msg="The playlist you tried to add has at least one entry using a pr
 level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
 level=info msg="Loading XMLTV from /media/epg.xml"
 level=info msg="Loaded 6 channels into the lineup from testsource"
---- Log t-new (Zeitstempel entfernt)
+--- Log t-new (time stamps removed)
 level=info msg="telly is preparing to go live (version=, branch=, revision=)"
 level=info msg="Loading M3U from /media/list.m3u"
 level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
@@ -78,14 +78,15 @@ level=error msg="The playlist you tried to add has at least one entry using a pr
 level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
 level=info msg="Loading XMLTV from /media/epg.xml"
 level=info msg="Loaded 6 channels into the lineup from testsource"
-PASS: Logs identisch (ohne Zeitstempel/Latenz)
---- Determinismus der Referenz: /epg.xml ueber 8 Neustarts des Referenz-Images
-      4 02bc27c7eef09d0955c2bb834359ee39
-      4 f2b49300b1520645dcf2ffcfccb2a5bb
-INFO: Referenz liefert epg.xml nicht deterministisch (Reihenfolge der programme)
---- /metrics (nur informativ, nicht Teil des Vergleichs)
-ref: 63 Zeilen, new: 47 Zeilen
---- Randfaelle mit Full-Testdaten (Sonderzeichen, doppelte Nummern, Zeitzonen, Routing, /manage, Range, CORS)
+PASS: Logs identical (without time stamps/latency)
+--- Determinism of the reference: /epg.xml over 8 restarts of the reference image
+      1 02bc27c7eef09d0955c2bb834359ee39
+      2 d85b7086fcaf3a9b767f114a86780aa5
+      5 f2b49300b1520645dcf2ffcfccb2a5bb
+INFO: the reference does not serve epg.xml deterministically (order of the programmes)
+--- /metrics (informational, not compared)
+ref: 63 lines, new: 47 lines
+--- Edge cases with the full test data (special characters, duplicate numbers, time zones, routing, /manage, Range, CORS)
 IDENT  GET     /discover.json                   status=200/200 bytes=291/291
 IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
 IDENT  GET     /lineup.json                     status=200/200 bytes=783/783
@@ -171,24 +172,27 @@ IDENT  GET     /debug.json/                     status=301/301 bytes=46/46
 IDENT  GET     /lineup.json                     status=200/200 bytes=1385/1385
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
-IDENT* = identisch nach Sortierung der <programme>-Elemente (Reihenfolge ist schon in der Referenz zufaellig)
-Faelle: 85, identisch: 85, abweichend: 0
-PASS: Differential-Test Full-Daten + Randfaelle: identisch
-PASS: Logs Full-Daten identisch
---- Debug-Level: Logs inkl. Konfigurations-Dump und gin-Debugausgaben
-PASS: Debug-Logs identisch (ohne Zeile Build context: Compiler-Version)
---- Startfehler: gleiche Meldung, gleicher Exit-Code (Go-Stacktrace nicht verglichen)
-PASS: Start '--web.base-address=0.0.0.0:6077': exit=2, Meldung identisch
-PASS: Start '--web.base-address=1.2.3.4': exit=2, Meldung identisch
-PASS: Start '--web.base-address=localhost:x': exit=2, Meldung identisch
-PASS: Start '--log.level=foo': exit=2, Meldung identisch
-PASS: Start '--web.listen-address=1.2.3.4:6077': exit=2, Meldung identisch
-PASS: Start '--iptv.streams=abc': exit=2, Meldung identisch
-PASS: Start '--bogus': exit=2, Meldung identisch
-PASS: Start '-c /nonexistent.toml': exit=2, Meldung identisch
-PASS: Start '-c /etc/telly/telly.config.yaml': exit=2, Meldung identisch
---- --version / --help Vergleich (stdout und stderr getrennt, Exit-Code)
-PASS: CLI '--version' identisch (Filter: 'go version:')
-PASS: CLI '--help' identisch (Filter: '^$^')
+IDENT* = identical after sorting the <programme> elements (the order is random in the reference already)
+cases: 85, identical: 85, different: 0
+PASS: Differential test full data + edge cases: identical
+PASS: Logs full data identical
+--- Debug level: logs including the configuration dump and gin debug output
+PASS: Debug logs identical (without the Build context line: compiler version)
+--- Start errors: same message, same exit code (Go stack trace not compared)
+PASS: Start '--web.base-address=0.0.0.0:6077': exit=2, message identical
+PASS: Start '--web.base-address=1.2.3.4': exit=2, message identical
+PASS: Start '--web.base-address=localhost:x': exit=2, message identical
+PASS: Start '--log.level=foo': exit=2, message identical
+PASS: Start '--web.listen-address=1.2.3.4:6077': exit=2, message identical
+PASS: Start '--iptv.streams=abc': exit=2, message identical
+PASS: Start '--bogus': exit=2, message identical
+PASS: Start '-c /nonexistent.toml': exit=2, message identical
+PASS: Start '-c /etc/telly/telly.config.yaml': exit=2, message identical
+--- --version / --help (stdout and stderr separately, exit code)
+PASS: CLI '--version' identical (filter: 'go version:')
+PASS: CLI '--help' identical (filter: '^$^')
   go version:       go1.17.6
   go version:       rustc1.100.1
+--- --log.requests (fixed in 2.0.0: telly 1.1.0.8 never logged requests)
+request log lines for /discover.json: ref=0 new=1
+PASS: --log.requests logs requests (reference: none, documented fix)

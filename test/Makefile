@@ -1,7 +1,7 @@
-# make test     Image aus ../.last-image (./build.sh), Ergebnisse in results/
-# make quick    ohne Kubernetes-Soak
-# make perf     Lasttest Referenz vs. neu
-# Optional: EXTRA_CA=<bundle> bei TLS-inspizierendem Proxy, SOAK=<sek> (Default 300)
+# make test     image from ../.last-image (./build.sh), results in results/
+# make quick    without Kubernetes soak
+# make perf     load test reference vs. new
+# Optional: EXTRA_CA=<bundle> behind a TLS-inspecting proxy, SOAK=<sec> (default 300)
 SHELL := /bin/bash
 ROOT := $(abspath ..)
 NEW_IMAGE ?= $(shell cat $(ROOT)/.last-image 2>/dev/null)

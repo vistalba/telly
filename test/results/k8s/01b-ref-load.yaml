@@ -1,5 +1,5 @@
-# Nachbau des bestehenden Deployments (Angaben aus dem Auftrag). Platzhalter fuer image: wird vom Test ersetzt.
-# Annahme (ungeprueft, nicht im Auftrag): Probe-Timings, imagePullPolicy IfNotPresent (kind ohne Registry-Zugriff), Service "telly".
+# Replica of the existing deployment. The image: placeholder is replaced by the test.
+# Assumed (not given): probe timings, imagePullPolicy IfNotPresent (kind without registry access), service "telly".
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: telly
-        image: docker.io/simonfr/tellytv:latest
+        image: localhost/telly-reference:1.1.0.8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6077

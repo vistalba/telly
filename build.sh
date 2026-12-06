@@ -3,6 +3,7 @@
 #
 #   IMAGE       image reference (default: localhost/telly:dev)
 #   PLATFORM    target platform (default: linux/amd64)
+#   TARGET      Dockerfile target: full (default, with ffmpeg) or slim
 #   EXTRA_CA    optional CA bundle for a TLS-inspecting proxy, passed as build secret (not in the image)
 #   PUSH=1      push after the build
 set -euo pipefail
@@ -14,7 +15,7 @@ docker buildx build --load --provenance=false --platform "${PLATFORM:-linux/amd6
   --label org.opencontainers.image.source=https://github.com/vistalba/telly \
   --label org.opencontainers.image.revision="$(git rev-parse HEAD 2>/dev/null || echo unknown)" \
   --label org.opencontainers.image.licenses=MIT \
-  "${secret_args[@]}" -t "$IMAGE" .
+  --target "${TARGET:-full}" "${secret_args[@]}" -t "$IMAGE" .
 echo "$IMAGE" > .last-image
 docker image inspect "$IMAGE" --format "Built: $IMAGE ID={{.Id}} Size={{.Size}}"
 [[ "${PUSH:-0}" == "1" ]] && docker push "$IMAGE"

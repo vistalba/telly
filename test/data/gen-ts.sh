@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Erzeugt einen synthetischen 10 s MPEG-TS Teststream (Testbild + Sinuston), keine echten Inhalte.
+# Generates a synthetic 10 s MPEG-TS test stream (test pattern + sine tone), no real content.
 set -euo pipefail
 cd "$(dirname "$0")"
 [[ -s test.ts ]] && exit 0

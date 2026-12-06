@@ -1,4 +1,4 @@
-# Test-Konfiguration (keine echten Zugangsdaten, keine echten Streams)
+# Test configuration (no real credentials, no real streams)
 [Discovery]
   Device-Auth = "telly123"
   Device-ID = "12345678"
@@ -18,7 +18,7 @@
 
 [Log]
   Level = "info"
-  Requests = true
+  Requests = false
 
 [Web]
   Base-Address = "192.0.2.10:6077"

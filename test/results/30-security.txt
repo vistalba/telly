@@ -2,25 +2,22 @@
 Version: 0.77.0
 ref: OS=alpine 3.15.0  HIGH=121 CRITICAL=17  alpine/CRITICAL=10, alpine/HIGH=35, gobinary/CRITICAL=7, gobinary/HIGH=86
 new: OS=alpine 3.25.0  HIGH=0 CRITICAL=0  
-ref CRITICAL nach Paket: expat(7), stdlib(5), freetype(1), libtasn1(1), zlib(1), github.com/gin-contrib/cors(1), github.com/gin-gonic/gin(1)
-PASS: trivy: neues Image ohne HIGH/CRITICAL
-===== cargo audit (Cargo.lock, RustSec Advisory DB)
-cargo-audit-audit 0.23.0
-    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
-      Loaded 1617 security advisories (from /usr/local/cargo/advisory-db)
-    Updating crates.io index
-    Scanning Cargo.lock for vulnerabilities (176 crate dependencies)
-PASS: cargo audit: keine Advisories (inkl. unmaintained/yanked)
-===== unsafe-Code
-PASS: forbid(unsafe_code) gesetzt
+ref CRITICAL by package: expat(7), stdlib(5), freetype(1), libtasn1(1), zlib(1), github.com/gin-contrib/cors(1), github.com/gin-gonic/gin(1)
+PASS: trivy: new image without HIGH/CRITICAL
+===== cargo deny (RustSec advisories, licenses, bans, sources; deny.toml)
+cargo-deny 0.22.3
+advisories ok, bans ok, licenses ok, sources ok
+PASS: cargo deny: advisories, licenses, bans, sources ok
+===== unsafe code
+PASS: forbid(unsafe_code) set
 ===== non-root
 Image USER: '65532:65532' (ref: '')
-PID1 UID im Container: 65532
-PASS: laeuft non-root (UID 65532)
-===== read-only Root-FS (--read-only, cap-drop ALL, no-new-privileges)
-PASS: read-only Root-FS: /lineup.json 200
+PID 1 UID in the container: 65532
+PASS: runs as non-root (UID 65532)
+===== read-only root FS (--read-only, cap-drop ALL, no-new-privileges)
+PASS: read-only root FS: /lineup.json 200
 touch: /probe: Read-only file system
-PASS: read-only Root-FS: Rescan 200
-===== read-only + ffmpeg-Modus (Remux braucht kein beschreibbares FS)
-ffmpeg-Stream read-only: 200 616828
-PASS: read-only Root-FS: ffmpeg-Stream ok
+PASS: read-only root FS: Rescan 200
+===== read-only + ffmpeg mode (remux needs no writable FS)
+ffmpeg stream read-only: 200 616828
+PASS: read-only root FS: ffmpeg stream ok

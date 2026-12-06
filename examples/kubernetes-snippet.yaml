@@ -5,7 +5,7 @@ spec:
       containers:
       - name: telly
         image: ghcr.io/vistalba/telly:latest
-        # Optional (getestet, auch mit dem alten Image rollback-faehig, da UID explizit gesetzt):
+        # Optional (tested; rollback to the old image still works because the UID is set explicitly):
         securityContext:
           runAsNonRoot: true
           runAsUser: 65532

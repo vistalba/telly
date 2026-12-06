@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Plex-Anfragen auf TCP-Ebene an Referenz und neues Image senden, rohe Antwort-Bytes vergleichen.
+"""Send Plex requests on TCP level to the reference and the new image and compare the raw response bytes.
 
-Anfragen wie Plex Media Server sie stellt (libcurl, User-Agent PlexMediaServer/<version>, Pfade aus dem
-Plex-Binary: /discover.json, /lineup.json, /lineup_status.json, /lineup.post?scan=start&source=..,
-/lineup.post?scan=abort, /device.xml, Stream-URL aus dem Lineup).
-Maskiert wird nur der Wert des Date-Headers. Alles andere (Statuszeile, Header-Namen, -Reihenfolge,
-Chunk-Rahmen, Body) muss byteweise gleich sein.
+Requests as Plex Media Server sends them (libcurl, User-Agent PlexMediaServer/<version>, paths from the
+Plex binary: /discover.json, /lineup.json, /lineup_status.json, /lineup.post?scan=start&source=..,
+/lineup.post?scan=abort, /device.xml, stream URL from the lineup).
+Only the value of the Date header is masked. Everything else (status line, header names and order,
+chunk framing, body) must be equal byte for byte.
 
-Aufruf: plexwire.py <ref host:port> <new host:port> <modus: api|stream> [--out DIR]
+Usage: plexwire.py <ref host:port> <new host:port> <mode: api|proto|stream> [--out DIR]
 """
 import re
 import socket
@@ -15,7 +15,7 @@ import sys
 import time
 
 UA = b"PlexMediaServer/1.43.6.11212-fa660d0cd"
-HOST = b"192.0.2.10:6077"  # wie Base-Address, so wie Plex das Geraet anspricht
+HOST = b"192.0.2.10:6077"  # like Base-Address, the way Plex addresses the device
 
 
 def req(method, path, version=b"HTTP/1.1", extra=(), host=HOST, ua=UA, body=None):
@@ -62,64 +62,64 @@ def api_cases():
         cases.append((f"{m.decode()} {p.decode()} HTTP/1.0", [req(m, p, version=b"HTTP/1.0", body=body)]))
         if m == b"GET":
             cases.append((f"HEAD {p.decode()} close", [req(b"HEAD", p, extra=CLOSE)]))
-    # libcurl Verbindungswiederverwendung: Plex fragt nacheinander ueber eine Keep-Alive-Verbindung
+    # libcurl connection reuse: Plex asks one after the other over one keep-alive connection
     seq = [req(b"GET", b"/discover.json"), req(b"GET", b"/lineup_status.json"),
            req(b"GET", b"/lineup.json"), req(b"POST", b"/lineup.post?scan=start&source=Cable", body=b""),
            req(b"GET", b"/lineup_status.json"), req(b"GET", b"/device.xml", extra=CLOSE)]
-    cases.append(("Keep-Alive-Sequenz (6 Anfragen, eine Verbindung)", [b"".join(seq[:1])] + seq[1:]))
-    cases.append(("Pipelining (6 Anfragen in einem Paket)", [b"".join(seq)]))
+    cases.append(("keep-alive sequence (6 requests, one connection)", [b"".join(seq[:1])] + seq[1:]))
+    cases.append(("pipelining (6 requests in one packet)", [b"".join(seq)]))
     cases.append(("Host als Name", [req(b"GET", b"/discover.json", host=b"telly:6077", extra=CLOSE)]))
-    cases.append(("ohne User-Agent", [req(b"GET", b"/lineup.json", ua=None, extra=CLOSE)]))
+    cases.append(("without User-Agent", [req(b"GET", b"/lineup.json", ua=None, extra=CLOSE)]))
     cases.append(("Keep-Alive explizit", [req(b"GET", b"/discover.json", extra=(b"Connection: keep-alive",)),
                                           req(b"GET", b"/lineup.json", extra=CLOSE)]))
     return cases
 
 
 def proto_cases():
-    """HTTP-Randfaelle (Go net/http Verhalten)."""
+    """HTTP edge cases (Go net/http behaviour)."""
     big = b"X-Big: " + b"a" * (1 << 20) + b"\r\n"
     raw = [
         ("HTTP/1.0 keep-alive", [req(b"GET", b"/discover.json", version=b"HTTP/1.0", extra=(b"Connection: keep-alive",)),
                                  req(b"GET", b"/lineup.json", version=b"HTTP/1.0")]),
-        ("HTTP/1.0 keep-alive gross", [req(b"GET", b"/lineup.json", version=b"HTTP/1.0", extra=(b"Connection: keep-alive",))]),
-        ("ohne Host HTTP/1.1", [b"GET /discover.json HTTP/1.1\r\nUser-Agent: x\r\n\r\n"]),
-        ("ohne Host HTTP/1.0", [b"GET /discover.json HTTP/1.0\r\n\r\n"]),
-        ("zwei Host", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n"]),
-        ("Host ungueltig", [b"GET /discover.json HTTP/1.1\r\nHost: a b\r\nConnection: close\r\n\r\n"]),
-        ("Request-Line kaputt", [b"GET /discover.json\r\nHost: a\r\n\r\n"]),
-        ("Methode ungueltig", [b"G(T /discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
-        ("Version ungueltig", [b"GET /discover.json HTTP/x\r\nHost: a\r\n\r\n"]),
+        ("HTTP/1.0 keep-alive large", [req(b"GET", b"/lineup.json", version=b"HTTP/1.0", extra=(b"Connection: keep-alive",))]),
+        ("without Host HTTP/1.1", [b"GET /discover.json HTTP/1.1\r\nUser-Agent: x\r\n\r\n"]),
+        ("without Host HTTP/1.0", [b"GET /discover.json HTTP/1.0\r\n\r\n"]),
+        ("two Host", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n"]),
+        ("Host invalid", [b"GET /discover.json HTTP/1.1\r\nHost: a b\r\nConnection: close\r\n\r\n"]),
+        ("request line broken", [b"GET /discover.json\r\nHost: a\r\n\r\n"]),
+        ("method invalid", [b"G(T /discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
+        ("version invalid", [b"GET /discover.json HTTP/x\r\nHost: a\r\n\r\n"]),
         ("HTTP/2.0", [b"GET /discover.json HTTP/2.0\r\nHost: a\r\n\r\n"]),
         ("HTTP/1.2", [b"GET /discover.json HTTP/1.2\r\nHost: a\r\nConnection: close\r\n\r\n"]),
-        ("Header ohne Doppelpunkt", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nKaputt\r\n\r\n"]),
-        ("Header-Name ungueltig", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX Y: 1\r\n\r\n"]),
-        ("Header-Wert Steuerzeichen", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX-A: a\x01b\r\n\r\n"]),
-        ("Header Fortsetzungszeile", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX-A: a\r\n b\r\nConnection: close\r\n\r\n"]),
-        ("erste Headerzeile mit Leerzeichen", [b"GET /discover.json HTTP/1.1\r\n Host: a\r\n\r\n"]),
-        ("nur LF", [b"GET /discover.json HTTP/1.1\nHost: a\nConnection: close\n\n"]),
-        ("leere Zeile vor Request", [b"\r\nGET /discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
+        ("header without colon", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nBroken\r\n\r\n"]),
+        ("header name invalid", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX Y: 1\r\n\r\n"]),
+        ("header value control character", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX-A: a\x01b\r\n\r\n"]),
+        ("header continuation line", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nX-A: a\r\n b\r\nConnection: close\r\n\r\n"]),
+        ("first header line with leading space", [b"GET /discover.json HTTP/1.1\r\n Host: a\r\n\r\n"]),
+        ("LF only", [b"GET /discover.json HTTP/1.1\nHost: a\nConnection: close\n\n"]),
+        ("empty line before request", [b"\r\nGET /discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
         ("absolute URL", [b"GET http://x.example:6077/discover.json HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"]),
-        ("URL ungueltig", [b"GET discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
-        ("URL-Escape ungueltig", [b"GET /disc%zzover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
-        ("URL-Escape gueltig", [b"GET /discover%2Ejson HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"]),
-        ("Expect 100-continue mit Body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nExpect: 100-continue\r\nContent-Length: 5\r\n\r\n"]),
-        ("Expect unbekannt", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nExpect: foo\r\n\r\n"]),
-        ("POST mit Body, Keep-Alive", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhallo",
+        ("URL invalid", [b"GET discover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
+        ("URL escape invalid", [b"GET /disc%zzover.json HTTP/1.1\r\nHost: a\r\n\r\n"]),
+        ("URL escape valid", [b"GET /discover%2Ejson HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"]),
+        ("Expect 100-continue with body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nExpect: 100-continue\r\nContent-Length: 5\r\n\r\n"]),
+        ("Expect unknown", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\nExpect: foo\r\n\r\n"]),
+        ("POST with body, keep-alive", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhello",
                                        req(b"GET", b"/lineup_status.json", extra=CLOSE)]),
-        ("POST chunked Body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhallo\r\n0\r\n\r\n",
+        ("POST chunked Body", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
                                req(b"GET", b"/lineup_status.json", extra=CLOSE)]),
-        ("POST chunked kaputt", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"]),
-        ("POST Body gross", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 300000\r\n\r\n" + b"x" * 300000]),
+        ("POST chunked broken", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"]),
+        ("POST body large", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 300000\r\n\r\n" + b"x" * 300000]),
         ("Transfer-Encoding gzip", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: gzip\r\n\r\n"]),
-        ("Content-Length doppelt verschieden", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nxx"]),
-        ("Content-Length ungueltig", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: -1\r\n\r\n"]),
-        ("Header zu gross", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\n" + big + b"\r\n"]),
-        ("OPTIONS mit Origin", [req(b"OPTIONS", b"/lineup.json", extra=(b"Origin: http://plex", ) + CLOSE)]),
-        ("GET mit Origin", [req(b"GET", b"/discover.json", extra=(b"Origin: http://plex", ) + CLOSE)]),
+        ("Content-Length twice, different", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nxx"]),
+        ("Content-Length invalid", [b"POST /lineup.post?scan=abort HTTP/1.1\r\nHost: a\r\nContent-Length: -1\r\n\r\n"]),
+        ("header too large", [b"GET /discover.json HTTP/1.1\r\nHost: a\r\n" + big + b"\r\n"]),
+        ("OPTIONS with Origin", [req(b"OPTIONS", b"/lineup.json", extra=(b"Origin: http://plex", ) + CLOSE)]),
+        ("GET with Origin", [req(b"GET", b"/discover.json", extra=(b"Origin: http://plex", ) + CLOSE)]),
         ("Pragma no-cache", [req(b"GET", b"/discover.json", extra=(b"Pragma: no-cache", ) + CLOSE)]),
-        ("unbekannte Methode", [req(b"PUT", b"/discover.json", extra=CLOSE, body=b"")]),
-        ("HEAD Root", [req(b"HEAD", b"/", extra=CLOSE)]),
-        ("Pfad mit Fragment", [b"GET /discover.json#x HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"]),
+        ("unknown method", [req(b"PUT", b"/discover.json", extra=CLOSE, body=b"")]),
+        ("HEAD root", [req(b"HEAD", b"/", extra=CLOSE)]),
+        ("path with fragment", [b"GET /discover.json#x HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n"]),
     ]
     return raw
 
@@ -131,7 +131,7 @@ def talk(addr, parts, limit=None, wait=8.0):
     try:
         for i, p in enumerate(parts):
             s.sendall(p)
-            if i < len(parts) - 1:  # Antwort abwarten wie libcurl bei Wiederverwendung
+            if i < len(parts) - 1:  # wait for the response like libcurl on reuse
                 time.sleep(0.4)
         s.settimeout(wait)
         while True:
@@ -181,7 +181,7 @@ PROG = re.compile(rb"\t<programme .*?</programme>\n", re.S)
 
 
 def canon(b):
-    """Kanonisch: Chunk-Rahmen entfernt, <programme>-Reihenfolge sortiert (in Go zufaellig)."""
+    """Canonical: chunk framing removed, <programme> order sorted (random in Go)."""
     head, body, _ = dechunk(b)
     progs = sorted(PROG.findall(body))
     body = PROG.sub(b"", body) + b"".join(progs)
@@ -201,23 +201,23 @@ def main():
         for name, parts in cases:
             a, b = mask(talk(ref, parts)), mask(talk(new, parts))
             if a == b:
-                print(f"IDENT  {name}  ({len(a)} Bytes)")
+                print(f"IDENT  {name}  ({len(a)} bytes)")
                 continue
             a2 = mask(talk(ref, parts))
-            epg = "epg.xml" in name or "Sequenz" in name or "Pipelining" in name
+            epg = "epg.xml" in name or "sequence" in name or "pipelining" in name
             if (a2 != a or epg) and canon(a) == canon(b) and canon(a2) == canon(a):
                 star += 1
-                print(f"IDENT* {name}  ({len(a)} Bytes; Referenz selbst nicht reproduzierbar, kanonisch identisch)")
+                print(f"IDENT* {name}  ({len(a)} bytes; reference itself not reproducible, canonically identical)")
                 continue
             fails += 1
-            print(f"DIFF   {name}  ref={len(a)} new={len(b)} Bytes (ref zweiter Abruf {'gleich' if a2 == a else 'anders'})")
+            print(f"DIFF   {name}  ref={len(a)} new={len(b)} bytes (ref second request {'same' if a2 == a else 'different'})")
             i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
-            print(f"    erste Abweichung bei Byte {i}")
+            print(f"    first difference at byte {i}")
             print(f"    ref: {show(a[max(0, i - 200):], 500)}")
             print(f"    new: {show(b[max(0, i - 200):], 500)}")
-        print(f"Faelle: {len(cases)}, byte-identisch: {len(cases) - fails - star}, "
-              f"kanonisch identisch (Referenz nicht reproduzierbar): {star}, abweichend: {fails}")
-    else:  # stream: Kopf byteweise, Body (ohne Chunk-Rahmen) auf den ersten N Bytes
+        print(f"cases: {len(cases)}, byte-identical: {len(cases) - fails - star}, "
+              f"canonically identical (reference not reproducible): {star}, different: {fails}")
+    else:  # stream: head byte by byte, body (without chunk framing) on the first N bytes
         n = int(sys.argv[4]) if len(sys.argv) > 4 else 1 << 20
         for path in (b"/auto/v10000", b"/auto/v10003"):
             r = req(b"GET", path, extra=CLOSE)
@@ -226,11 +226,11 @@ def main():
             hb, bb, sb = dechunk(mask(b))
             ok_h = ha == hb
             ok_b = ba[:n] == bb[:n] and len(ba) > 0
-            print(f"{'IDENT ' if ok_h else 'DIFF  '} Kopf {path.decode()}: {show(ha, 400)}")
+            print(f"{'IDENT ' if ok_h else 'DIFF  '} head {path.decode()}: {show(ha, 400)}")
             if not ok_h:
                 print(f"       new: {show(hb, 400)}")
-            print(f"{'IDENT ' if ok_b else 'DIFF  '} Body {path.decode()} ohne Chunk-Rahmen, erste {min(n, len(ba))} Bytes (ref {len(ba)}, new {len(bb)} empfangen)")
-            print(f"       Chunk-Groessen ref: {sa[:8]} new: {sb[:8]}")
+            print(f"{'IDENT ' if ok_b else 'DIFF  '} body {path.decode()} without chunk framing, first {min(n, len(ba))} bytes (ref {len(ba)}, new {len(bb)} received)")
+            print(f"       chunk sizes ref: {sa[:8]} new: {sb[:8]}")
             fails += (not ok_h) + (not ok_b)
     sys.exit(1 if fails else 0)
 

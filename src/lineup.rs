@@ -372,6 +372,130 @@ pub fn redact(path: &str) -> String {
         .into_owned()
 }
 
+/// `extractDDProgID`: type, ID, episode ID, part number, total parts.
+fn dd_prog_parts(prog_id: &str) -> Option<(String, i64, i64, i64, i64)> {
+    let c = DD_PROGID.captures(prog_id)?;
+    let num = |g: usize| c.get(g).map(|m| m.as_str().parse::<i64>().ok());
+    Some((
+        c[1].to_string(),
+        num(2)??,
+        num(3)??,
+        num(4).unwrap_or(Some(0))?,
+        num(5).unwrap_or(Some(0))?,
+    ))
+}
+
+/// Schedules Direct augmentation of the programmes that carry a `dd_progid`
+/// (`prepareEPG` with `augmentWithSD`). Programmes are kept when the service has
+/// nothing for them or a request fails.
+fn augment_with_sd(
+    sd: &crate::sd::Client,
+    base_url: &str,
+    have_all: &mut [(String, Vec<Programme>)],
+) {
+    // TMS ID (14 characters) -> (channel index, programme, part numbers)
+    let mut eligible: Vec<(String, usize, Programme, (i64, i64))> = Vec::new();
+    for (ci, (_, programmes)) in have_all.iter_mut().enumerate() {
+        let mut keep = Vec::with_capacity(programmes.len());
+        for p in programmes.drain(..) {
+            let prog_id = p
+                .episode_nums
+                .iter()
+                .rev()
+                .find(|e| e.system == "dd_progid")
+                .map(|e| e.value.clone());
+            match prog_id.as_deref().map(|id| (id, dd_prog_parts(id))) {
+                Some((_, Some((t, id, ep, part, total)))) => {
+                    let tms = format!("{t}{id:08}{ep:04}");
+                    eligible.push((tms, ci, p, (part, total)));
+                }
+                Some((id, None)) => {
+                    crate::logrus::with_error(
+                        crate::logrus::Level::Error,
+                        "error extracting dd_progid",
+                        &format!("invalid dd_progid: {id}"),
+                    );
+                    keep.push(p);
+                }
+                None => keep.push(p),
+            }
+        }
+        *programmes = keep;
+    }
+    if eligible.is_empty() {
+        return;
+    }
+    let mut ids: Vec<String> = eligible.iter().map(|e| e.0.clone()).collect();
+    ids.sort();
+    ids.dedup();
+    log_info!(
+        "Requesting guide data for {} programs from Schedules Direct",
+        ids.len()
+    );
+    let chunks: Vec<&[String]> = ids.chunks(crate::sd::PROGRAM_CHUNK).collect();
+    log_info!(
+        "Making {} requests to Schedules Direct for program information, this might take a while",
+        chunks.len()
+    );
+    let mut infos: HashMap<String, crate::sd::ProgramInfo> = HashMap::new();
+    let mut failed = false;
+    for chunk in chunks {
+        match sd.program_info(chunk) {
+            Ok(list) => infos.extend(list.into_iter().map(|i| (i.program_id.clone(), i))),
+            Err(e) => {
+                crate::logrus::with_error(
+                    crate::logrus::Level::Error,
+                    "Error when getting more program details from Schedules Direct",
+                    &e,
+                );
+                failed = true;
+                break;
+            }
+        }
+    }
+    let mut artwork: HashMap<String, Vec<crate::sd::Artwork>> = HashMap::new();
+    if !failed {
+        let mut art_ids: Vec<String> = infos
+            .values()
+            .filter(|i| i.has_artwork)
+            .map(|i| i.program_id.chars().take(10).collect())
+            .collect();
+        art_ids.sort();
+        art_ids.dedup();
+        let chunks: Vec<&[String]> = art_ids.chunks(crate::sd::ARTWORK_CHUNK).collect();
+        log_info!(
+            "Making {} requests to Schedules Direct for artwork, this might take a while",
+            chunks.len()
+        );
+        for chunk in chunks {
+            match sd.artwork(chunk) {
+                Ok(list) => {
+                    for (pid, a) in list {
+                        artwork.entry(pid).or_default().extend(a);
+                    }
+                }
+                Err(e) => {
+                    crate::logrus::with_error(
+                        crate::logrus::Level::Error,
+                        "Error when getting program artwork from Schedules Direct",
+                        &e,
+                    );
+                    break;
+                }
+            }
+        }
+    }
+    log_debug!("Got {} responses from SD", infos.len());
+    for (tms, ci, mut p, part) in eligible {
+        if let Some(info) = infos.get(&tms) {
+            let short: String = tms.chars().take(10).collect();
+            let art = artwork.get(&short).map(Vec::as_slice).unwrap_or(&[]);
+            crate::sd::merge(&mut p, info, art, base_url, part);
+        }
+        have_all[ci].1.push(p);
+    }
+}
+
 /// `extractDDProgID`: only the item type is used without Schedules Direct.
 fn dd_prog_type(prog_id: &str) -> Result<String, String> {
     let c = DD_PROGID
@@ -413,7 +537,18 @@ enum Fetch {
     ReadErr(String),
 }
 
+/// Installs the rustls crypto provider (ring) once; reqwest is built without a default one.
+pub fn init_tls() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        // ring keeps the build pure Rust; aws-lc-rs (post-quantum key exchange) needs a C toolchain.
+        #[allow(deprecated)]
+        let _ = rustls::crypto::ring::default_provider().install_default();
+    });
+}
+
 fn http_get(url: &str) -> Result<(Vec<u8>, Option<String>), String> {
+    init_tls();
     let client = reqwest::blocking::Client::builder()
         .user_agent("Go-http-client/1.1")
         .timeout(None)
@@ -498,6 +633,8 @@ pub struct Lineup {
     pub channels: RwLock<BTreeMap<i64, Arc<LineupItem>>>,
     assigned: Mutex<i64>,
     settings: LineupSettings,
+    /// Schedules Direct client (logged in), when configured.
+    sd: Option<crate::sd::Client>,
 }
 
 type PrepResult = (
@@ -565,12 +702,27 @@ impl Lineup {
             schedules_direct: v.is_set("schedulesdirect.username")
                 && v.is_set("schedulesdirect.password"),
         };
-        if settings.schedules_direct {
-            log_warn!(
-                "Schedules Direct augmentation is not available in the telly rust port, the XMLTV data is used as is"
-            );
-        }
+        let sd = if settings.schedules_direct {
+            match crate::sd::Client::new(
+                crate::sd::DEFAULT_BASE_URL,
+                &v.get_string("schedulesdirect.username"),
+                &v.get_string("schedulesdirect.password"),
+            ) {
+                Ok(c) => Some(c),
+                Err(e) => {
+                    crate::logrus::with_error(
+                        crate::logrus::Level::Error,
+                        "error setting up schedules direct client, the XMLTV data is used as is",
+                        &e,
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
         Ok(Lineup {
+            sd,
             sources,
             ffmpeg_enabled: ffmpeg,
             scanning: AtomicBool::new(false),
@@ -583,6 +735,7 @@ impl Lineup {
     #[cfg(test)]
     pub fn for_test(sources: Vec<SourceConfig>, settings: LineupSettings) -> Lineup {
         Lineup {
+            sd: None,
             sources,
             ffmpeg_enabled: false,
             scanning: AtomicBool::new(false),
@@ -842,6 +995,9 @@ impl Lineup {
                 Some((_, v)) => v.extend(progs),
                 None => have_all.push((ch.id.clone(), progs)),
             }
+        }
+        if let Some(sd) = &self.sd {
+            augment_with_sd(sd, crate::sd::DEFAULT_BASE_URL, &mut have_all);
         }
         for (_, programmes) in have_all {
             for programme in programmes {
@@ -1115,6 +1271,83 @@ mod tests {
         assert_eq!(Lineup::new(&v).unwrap().sources.len(), 1);
         v.set("iptv.playlist", Value::Str("/other.m3u".into()));
         assert_eq!(Lineup::new(&v).unwrap().sources.len(), 2);
+    }
+
+    #[test]
+    fn playlist_over_http() {
+        let m3u = "#EXTM3U\n#EXTINF:-1 tvg-id=\"a\",A\nhttp://example.invalid/a.ts\n";
+        let (base, _) = crate::sd::tests::mock(vec![("/list.m3u", 200, m3u.into())]);
+        match get_file(&format!("{base}list.m3u")) {
+            Fetch::Ok(d) => assert_eq!(d, m3u.as_bytes()),
+            _ => panic!("fetch failed"),
+        }
+    }
+
+    #[test]
+    fn schedules_direct_augmentation() {
+        let (base, seen) = crate::sd::tests::mock(vec![
+            ("/token", 200, r#"{"code":0,"token":"t"}"#.into()),
+            (
+                "/metadata/programs",
+                200,
+                r#"[{"programID":"EP01234567","data":[{"uri":"a.jpg","width":"1","height":"2"}]}]"#.into(),
+            ),
+            (
+                "/programs",
+                200,
+                r#"[{"programID":"EP012345670002","titles":[{"title120":"SD title"}],"hasEpisodeArtwork":true,
+                    "metadata":[{"Gracenote":{"season":2,"episode":3}}]}]"#
+                    .into(),
+            ),
+        ]);
+        let sd = crate::sd::Client::new(&base, "u", "p").unwrap();
+        let prog = |id: &str, title: &str| Programme {
+            channel: "c1".into(),
+            titles: vec![crate::xmltv::CommonElement {
+                lang: String::new(),
+                value: title.into(),
+            }],
+            episode_nums: if id.is_empty() {
+                vec![]
+            } else {
+                vec![crate::xmltv::EpisodeNum {
+                    system: "dd_progid".into(),
+                    value: id.into(),
+                }]
+            },
+            ..Default::default()
+        };
+        let mut have_all = vec![(
+            "c1".to_string(),
+            vec![
+                prog("", "plain"),
+                prog("EP01234567.0002", "known"),
+                prog("EP07654321.0001", "unknown to SD"),
+                prog("XX1", "invalid id"),
+            ],
+        )];
+        augment_with_sd(&sd, &base, &mut have_all);
+        let titles: Vec<Vec<&str>> = have_all[0]
+            .1
+            .iter()
+            .map(|p| p.titles.iter().map(|t| t.value.as_str()).collect())
+            .collect();
+        // without dd_progid first (unchanged order), then the SD candidates; none is lost
+        assert_eq!(titles.len(), 4);
+        assert_eq!(titles[0], ["plain"]);
+        assert_eq!(titles[1], ["invalid id"]);
+        assert_eq!(titles[2], ["known", "SD title"]);
+        assert_eq!(titles[3], ["unknown to SD"]);
+        let known = &have_all[0].1[2];
+        assert_eq!(known.icons[0].source, format!("{base}20141201/image/a.jpg"));
+        assert!(
+            known
+                .episode_nums
+                .iter()
+                .any(|e| e.system == "xmltv_ns" && e.value == "1.2.0")
+        );
+        let s = seen.lock().unwrap();
+        assert_eq!(s[1].2, r#"["EP012345670002","EP076543210001"]"#);
     }
 
     #[test]

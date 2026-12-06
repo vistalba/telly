@@ -1,0 +1,2 @@
+cargo-deny 0.22.3
+advisories ok, bans ok, licenses ok, sources ok
