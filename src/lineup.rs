@@ -25,17 +25,13 @@ pub struct SourceConfig {
     pub m3u: String,
     pub epg: String,
     pub udpxy: String,
-    pub video_on_demand: bool,
     pub filter: String,
     pub filter_key: String,
     pub filter_raw: bool,
     pub sort_key: String,
     pub sort_reverse: bool,
-    pub favorites: Option<Vec<String>>,
-    pub favorite_tag: String,
     pub include_only: Option<Vec<String>>,
     pub include_only_tag: String,
-    pub cache_files: bool,
     pub name_key: String,
     pub logo_key: String,
     pub channel_number_key: String,
@@ -85,13 +81,9 @@ impl SourceConfig {
         b(out, "FilterRaw", self.filter_raw);
         s(out, "SortKey", &self.sort_key, false);
         b(out, "SortReverse", self.sort_reverse);
-        out.push_str(",\"Favorites\":");
-        opt_list_json(&self.favorites, out);
-        s(out, "FavoriteTag", &self.favorite_tag, false);
         out.push_str(",\"IncludeOnly\":");
         opt_list_json(&self.include_only, out);
         s(out, "IncludeOnlyTag", &self.include_only_tag, false);
-        b(out, "CacheFiles", self.cache_files);
         s(out, "NameKey", &self.name_key, false);
         s(out, "LogoKey", &self.logo_key, false);
         s(out, "ChannelNumberKey", &self.channel_number_key, false);
@@ -217,21 +209,15 @@ pub fn decode_sources(v: Option<Value>) -> Result<Vec<SourceConfig>, String> {
         s!("M3U", c.m3u);
         s!("EPG", c.epg);
         s!("Udpxy", c.udpxy);
-        b!("VideoOnDemand", c.video_on_demand);
         s!("Filter", c.filter);
         s!("FilterKey", c.filter_key);
         b!("FilterRaw", c.filter_raw);
         s!("SortKey", c.sort_key);
         b!("SortReverse", c.sort_reverse);
-        if let Some(v) = get("Favorites") {
-            c.favorites = Some(weak_list(&format!("{base}.Favorites"), v, &mut errs));
-        }
-        s!("FavoriteTag", c.favorite_tag);
         if let Some(v) = get("IncludeOnly") {
             c.include_only = Some(weak_list(&format!("{base}.IncludeOnly"), v, &mut errs));
         }
         s!("IncludeOnlyTag", c.include_only_tag);
-        b!("CacheFiles", c.cache_files);
         s!("NameKey", c.name_key);
         s!("LogoKey", c.logo_key);
         s!("ChannelNumberKey", c.channel_number_key);
@@ -269,7 +255,6 @@ pub struct ProviderChannel {
     pub logo: String,
     pub stream_url: String,
     pub hd: bool,
-    pub favorite: bool,
     pub epg_match: String,
     pub epg_channel: Option<Channel>,
     pub epg_programmes: Vec<Programme>,
@@ -281,7 +266,6 @@ pub struct ProviderChannel {
 pub struct LineupItem {
     pub guide_name: String,
     pub guide_number: i64,
-    pub favorite: bool,
     pub hd: bool,
     pub url: String,
     pub channel: ProviderChannel,
@@ -299,10 +283,6 @@ impl LineupItem {
             json_string(k, out);
             out.push(':');
         };
-        if self.favorite {
-            key(out, "Favorite");
-            out.push('1');
-        }
         if !self.guide_name.is_empty() {
             key(out, "GuideName");
             json_string(&self.guide_name, out);
@@ -324,9 +304,6 @@ impl LineupItem {
 
     pub fn to_xml(&self, p: &mut crate::goxml::Printer) {
         p.start("Program", &[]);
-        if self.favorite {
-            p.leaf("Favorite", "1");
-        }
         if !self.guide_name.is_empty() {
             p.leaf("GuideName", &self.guide_name);
         }
@@ -862,7 +839,6 @@ impl Lineup {
             let item = LineupItem {
                 guide_name: ch.name.clone(),
                 guide_number: ch.number,
-                favorite: ch.favorite,
                 hd: ch.hd,
                 url: format!("http://{}/auto/v{}", self.settings.base_address, ch.number),
                 channel: ch,
@@ -1245,14 +1221,13 @@ mod tests {
         let s = decode_sources(Some(Value::Array(vec![t.clone()]))).unwrap();
         assert_eq!(s[0].name, "n");
         assert!(s[0].filter_raw);
-        assert_eq!(s[0].favorites, Some(vec!["a".into(), "b".into()]));
         assert_eq!(s[0].include_only, Some(vec![]));
         assert_eq!(s[0].udpxy, "5");
         assert_eq!(decode_sources(Some(t)).unwrap().len(), 1);
         assert!(decode_sources(Some(Value::Array(vec![Value::Str("x".into())]))).is_err());
         let mut j = String::new();
         s[0].to_json(&mut j);
-        assert!(j.contains("\"Favorites\":[\"a\",\"b\"]") && j.contains("\"IncludeOnly\":[]"));
+        assert!(j.contains("\"IncludeOnly\":[]") && !j.contains("Favorites"));
     }
 
     #[test]

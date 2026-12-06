@@ -5,7 +5,11 @@ IDENT  GET     /lineup.xml                      status=200/200 bytes=698/698
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
 IDENT* GET     /epg.xml                         status=200/200 bytes=3067/3067
-IDENT  GET     /debug.json                      status=200/200 bytes=384/384
+DIFF   GET     /debug.json                      status=200/200 bytes=384/331
+    header ref: [('content-length', '384'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('content-length', '331'), ('content-type', 'application/json; charset=utf-8')]
+    body ref: b'{"Sources":[{"BaseConfig":{"Provider":"Custom","username":"","password":"","udpxy":"","Filter":"Sport|News","FilterKey":"group-title","FilterRaw":false,"SortKey":"","SortReverse":false,"Favorites":null,"FavoriteTag":"","IncludeOnly":null,"IncludeOnlyTag":"","CacheFiles":false,"NameKey":"","LogoKey":'
+    body new: b'{"Sources":[{"BaseConfig":{"Provider":"Custom","username":"","password":"","udpxy":"","Filter":"Sport|News","FilterKey":"group-title","FilterRaw":false,"SortKey":"","SortReverse":false,"IncludeOnly":null,"IncludeOnlyTag":"","NameKey":"","LogoKey":"","ChannelNumberKey":"","EPGMatchKey":""}}],"Scannin'
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
 IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
@@ -23,7 +27,7 @@ IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
-cases: 24, identical: 24, different: 0
+cases: 24, identical: 23, different: 1
 IDENT /auto/v7 (301, 'http://streamsrv:8000/stream2.ts') (301, 'http://streamsrv:8000/stream2.ts')
 IDENT /auto/v42 (301, 'http://streamsrv:8000/stream4.ts') (301, 'http://streamsrv:8000/stream4.ts')
 IDENT /auto/v10000 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')

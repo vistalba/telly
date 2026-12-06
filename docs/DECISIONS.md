@@ -103,6 +103,10 @@ Replacement: differential tests against the running reference image (record/repl
   name itself. Syntax errors (invalid port) still stop, identical to the reference.
   Evidence: `settings:web-base-address-unresolvable`, `10-differential` (start-up errors).
 - Kept as in 1.1.0.8: `Filter` matching a missing tag as empty string.
+- Removed in 2.1.0: `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand` (no effect in 1.1.0.8, no defined
+  behaviour). Unknown keys are ignored, so old config files start unchanged; only the debug dump of the source
+  configuration changes. `--filter.regex-inclusive` stays accepted (an unknown flag would stop telly).
+  Evidence: `settings:source-removed-keys`.
 
 ## ADR-10 Versioning and reference image
 - Own Semantic Versioning from 2.0.0 (1.x would be confused with telly 1.1.0.8). `--version` stays empty as in the reference

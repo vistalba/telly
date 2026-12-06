@@ -21,7 +21,7 @@ response is byte-identical to the reference. Changes against the reference beyon
 | Differential, base data | 24/24 endpoints identical (status, headers, body), logs identical | 10-differential.txt |
 | Differential, full data + edge cases | 85/85 identical, logs identical | 10-differential.txt |
 | Debug logs | identical except the "Build context" line (compiler version) | 10-differential.txt |
-| Every setting (26 config variants: Discovery, IPTV, Filter, Log, Web, Misc, every `[[Source]]` key, remote and gzip sources) | identical: all endpoints, redirect of every channel, start-up log | 15-settings.txt |
+| Every setting (25 config variants: Discovery, IPTV, Filter, Log, Web, Misc, every `[[Source]]` key, remote and gzip sources) | identical: all endpoints, redirect of every channel, start-up log | 15-settings.txt |
 | Settings as environment variables (9 variants) | same effect as the config value in the reference | 15-settings.txt |
 | Settings fixed in 2.0.1 (`Udpxy`, `SortKey`, `SortReverse`, missing `SortKey`, unresolvable `Base-Address`) | expected result: udpxy redirect for multicast, numbering in sort order, warnings instead of a stop | 15-settings.txt |
 | Start-up errors | 9/9 same message, exit 2 | 10-differential.txt |

@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 versions: [Semantic Versioning](https://semver.org/). Image tags follow the version
 (`2.0.0`, `2.0`, `2`; `-slim` without ffmpeg).
 
+## [2.1.0] - unreleased
+
+### Removed
+* `[[Source]]` keys `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`: no effect in telly 1.1.0.8.
+  They are ignored like unknown keys, existing config files start unchanged. The debug log of the
+  source configuration no longer lists them.
+
 ## [2.0.1] - unreleased
 
 ### Fixed

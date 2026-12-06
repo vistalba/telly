@@ -23,4 +23,7 @@
   Provider = "Custom"
   M3U = "/media/full/list.m3u"
   EPG = "/media/full/epg.xml"
+  Favorites = ["ch2.test"]
+  FavoriteTag = "tvg-id"
   CacheFiles = true
+  VideoOnDemand = true

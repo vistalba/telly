@@ -149,13 +149,14 @@ variant source-keys "$G${SRC}  NameKey = \"tvg-name\"
   ChannelNumberKey = \"tvg-id\"
   EPGMatchKey = \"tvg-name\"
 "
-variant source-favorites "$G${SRC}  Favorites = [\"ch2.test\"]
+# Keys removed in 2.1.0 (no effect in 1.1.0.8): ignored like unknown keys, same result as the reference.
+variant source-removed-keys "$G${SRC}  Favorites = [\"ch2.test\"]
   FavoriteTag = \"tvg-id\"
+  CacheFiles = true
+  VideoOnDemand = true
 "
 variant source-credentials "$G${SRC}  Username = \"user\"
   Password = \"pass\"
-"
-variant source-cache-files "$G${SRC}  CacheFiles = true
 "
 # Settings fixed in 2.0.1 (ADR-9): the reference behaves differently by design, so the new image is
 # checked against the expected behaviour. fixed <name> <toml> <python check>; the check can use
