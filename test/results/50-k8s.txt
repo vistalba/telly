@@ -3,6 +3,7 @@ docker.io/library/python                        3.14-alpine3.23                 
 docker.io/simonfr/tellytv                       latest                                             8317ec98f89f1       39.5MB
 localhost/telly-reference                       1.1.0.8                                            8317ec98f89f1       39.5MB
 localhost/telly                                 2.0.0                                              1061367cda046       61.9MB
+localhost/telly                                 2.1.0                                              19d5dd782d04b       61.9MB
 localhost/tellytv                               1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1          b8eceb93fb795       68.9MB
 localhost/tellytv                               1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3   3e6fc047a1526       61.3MB
 localhost/tellytv                               1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r4   358c7cfd67c9d       61.3MB
@@ -11,22 +12,21 @@ localhost/tellytv                               1.1.0.8-rust1.1.0-8-rustc1.100.1
 ===== 01-original-ref: localhost/telly-reference:1.1.0.8 
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-7f7cfc78bd-grwzm Image: localhost/telly-reference:1.1.0.8
-01-original-ref: ready=true started=true restarts=0 startup_probe_failures=1 liveness_readiness_failures=0
+Pod: telly-7f7cfc78bd-l2vws Image: localhost/telly-reference:1.1.0.8
+01-original-ref: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 01-original-ref: startup/readiness/liveness green, restarts 0
 
-===== 02-new: localhost/telly:2.0.0 
+===== 02-new: localhost/telly:2.1.0 
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-6ff44b6996-68kzd Image: localhost/telly:2.0.0
+Pod: telly-657b7c8c4f-vx2pj Image: localhost/telly:2.1.0
 --- manifest diff original -> new (only image: may differ):
 18c18
 <         image: localhost/telly-reference:1.1.0.8
 ---
->         image: localhost/telly:2.0.0
+>         image: localhost/telly:2.1.0
 PASS: Manifest differs only in image:
 --- playback in the cluster (Plex path /auto/v10000):
 http=200 bytes=616828 redirects=1
@@ -34,25 +34,25 @@ http=200 bytes=616828 redirects=1
 PASS: Stream plays in the cluster, byte-identical
 --- soak 300s with load
 t=60s restarts=0 ready=true
-    kubelet stats: cpu=1.75m workingSet=2.1Mi rss=1.5Mi
-    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 119 nr_throttled 2 throttled_time 248665356 nr_bursts 0 burst_time 0 
+    kubelet stats: cpu=1.54m workingSet=1.9Mi rss=1.5Mi
+    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=4Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 124 nr_throttled 3 throttled_time 95599142 nr_bursts 0 burst_time 0 
 t=120s restarts=0 ready=true
-    kubelet stats: cpu=1.69m workingSet=3.0Mi rss=1.6Mi
-    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 228 nr_throttled 3 throttled_time 305444346 nr_bursts 0 burst_time 0 
+    kubelet stats: cpu=1.70m workingSet=3.7Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 231 nr_throttled 5 throttled_time 114331119 nr_bursts 0 burst_time 0 
 t=180s restarts=0 ready=true
-    kubelet stats: cpu=1.49m workingSet=3.1Mi rss=1.6Mi
-    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 335 nr_throttled 4 throttled_time 368557721 nr_bursts 0 burst_time 0 
+    kubelet stats: cpu=1.61m workingSet=3.0Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 338 nr_throttled 5 throttled_time 114331119 nr_bursts 0 burst_time 0 
 t=240s restarts=0 ready=true
-    kubelet stats: cpu=1.62m workingSet=3.7Mi rss=1.7Mi
-    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 432 nr_throttled 5 throttled_time 422475636 nr_bursts 0 burst_time 0 
+    kubelet stats: cpu=1.80m workingSet=3.4Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 443 nr_throttled 7 throttled_time 189575742 nr_bursts 0 burst_time 0 
 t=300s restarts=0 ready=true
-    kubelet stats: cpu=1.53m workingSet=3.2Mi rss=1.6Mi
-    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 544 nr_throttled 6 throttled_time 460311456 nr_bursts 0 burst_time 0 
+    kubelet stats: cpu=1.69m workingSet=3.9Mi rss=1.6Mi
+    cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 553 nr_throttled 9 throttled_time 266504798 nr_bursts 0 burst_time 0 
 load generator: requests_ok=970 errors=0
 02-new after 300s: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 02-new after 300s: startup/readiness/liveness green, restarts 0
-kubelet stats: cpu=1.53m workingSet=3.2Mi rss=1.6Mi
-cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 547 nr_throttled 7 throttled_time 544755757 nr_bursts 0 burst_time 0 
+kubelet stats: cpu=1.69m workingSet=3.9Mi rss=1.6Mi
+cgroup: mem_limit=64Mi mem_usage=4Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 556 nr_throttled 10 throttled_time 291646102 nr_bursts 0 burst_time 0 
 PASS: Memory peak 5Mi < 64Mi limit, no OOM kills
 --- comparison: reference image under the same load (60s)
 
@@ -60,15 +60,15 @@ PASS: Memory peak 5Mi < 64Mi limit, no OOM kills
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-7f7cfc78bd-4vdhd Image: localhost/telly-reference:1.1.0.8
-kubelet stats: cpu=2.71m workingSet=6.4Mi rss=5.5Mi
-cgroup: mem_limit=64Mi mem_usage=8Mi mem_peak=8Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 114 nr_throttled 7 throttled_time 349632434 nr_bursts 0 burst_time 0 
+Pod: telly-7f7cfc78bd-8qrlb Image: localhost/telly-reference:1.1.0.8
+kubelet stats: cpu=2.73m workingSet=6.9Mi rss=5.6Mi
+cgroup: mem_limit=64Mi mem_usage=8Mi mem_peak=8Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 143 nr_throttled 7 throttled_time 422913716 nr_bursts 0 burst_time 0 
 
-===== 03-new-securitycontext: localhost/telly:2.0.0 sec
+===== 03-new-securitycontext: localhost/telly:2.1.0 sec
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-665d8f8ccb-zxpjb Image: localhost/telly:2.0.0
+Pod: telly-6fc9875df7-fxzjt Image: localhost/telly:2.1.0
 03-new-securitycontext: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 03-new-securitycontext: startup/readiness/liveness green, restarts 0
 http=200 bytes=616828 redirects=1
@@ -80,7 +80,7 @@ touch: /x: Read-only file system
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-7f7cfc78bd-7n4wd Image: localhost/telly-reference:1.1.0.8
+Pod: telly-7f7cfc78bd-cpj6p Image: localhost/telly-reference:1.1.0.8
 04-rollback-ref (original manifest): ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 04-rollback-ref (original manifest): startup/readiness/liveness green, restarts 0
 
@@ -88,14 +88,14 @@ PASS: 04-rollback-ref (original manifest): startup/readiness/liveness green, res
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-667f86b968-bt8sb Image: localhost/telly-reference:1.1.0.8
+Pod: telly-667f86b968-5rftd Image: localhost/telly-reference:1.1.0.8
 05-rollback-ref with securityContext: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 05-rollback-ref with securityContext: startup/readiness/liveness green, restarts 0
 
-===== 06-forward-new: localhost/telly:2.0.0 
+===== 06-forward-new: localhost/telly:2.1.0 
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "telly" rollout to finish: 1 old replicas are pending termination...
 deployment "telly" successfully rolled out
-Pod: telly-6ff44b6996-kmpnc Image: localhost/telly:2.0.0
+Pod: telly-657b7c8c4f-n79c6 Image: localhost/telly:2.1.0
 06-new image again: ready=true started=true restarts=0 startup_probe_failures=0 liveness_readiness_failures=0
 PASS: 06-new image again: startup/readiness/liveness green, restarts 0

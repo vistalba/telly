@@ -4,8 +4,13 @@
 Requests as Plex Media Server sends them (libcurl, User-Agent PlexMediaServer/<version>, paths from the
 Plex binary: /discover.json, /lineup.json, /lineup_status.json, /lineup.post?scan=start&source=..,
 /lineup.post?scan=abort, /device.xml, stream URL from the lineup).
-Only the value of the Date header is masked. Everything else (status line, header names and order,
-chunk framing, body) must be equal byte for byte.
+Only the value of the Date header is masked. Byte-identical responses are reported as IDENT.
+Since 2.1.0 (hyper, ADR-11) the comparison is semantic: per response the status line, the set of headers
+(without Date and framing; a Content-Length of the reference must have the same value) and the body
+without chunk framing must be equal (SAME). Header order and case, and Content-Length instead of chunked
+may differ. proto mode (protocol errors): the status codes must be equal (SAME); for 2xx also headers
+and body. Error texts and connection handling of malformed requests come from hyper (ERRTXT, reported);
+known parser differences are listed in KNOWN.
 
 Usage: plexwire.py <ref host:port> <new host:port> <mode: api|proto|stream> [--out DIR]
 """
@@ -124,6 +129,20 @@ def proto_cases():
     return raw
 
 
+# Known differences of hyper's HTTP/1 parser (2.1.0, ADR-11): only malformed or unusual requests that
+# libcurl (Plex) does not send. Reported as KNOWN; the observed reason must match exactly.
+KNOWN = {
+    "HTTP/1.0 keep-alive large": ("response 0: headers", "hyper confirms HTTP/1.0 keep-alive with a Connection header"),
+    "HTTP/2.0": ("response 0: status b'HTTP/1.1 505", "hyper: 400 instead of 505 for an HTTP/2.0 request line"),
+    "HTTP/1.2": ("response 0: status b'HTTP/1.1 200 OK' vs b'HTTP/1.1 400", "hyper rejects HTTP/1.2, Go treats it as 1.1"),
+    "header continuation line": ("response 0: status b'HTTP/1.1 200 OK' vs b'HTTP/1.1 400", "hyper rejects obsolete line folding (RFC 9112 allows it)"),
+    "empty line before request": ("response 0: status b'HTTP/1.1 400 Bad Request' vs b'HTTP/1.1 200 OK'", "hyper skips a leading empty line (RFC 9112 recommends it)"),
+    "POST chunked broken": ("response 0: headers [(b'connection', [b'close'])] vs []", "connection is closed without the Connection header"),
+    "Transfer-Encoding gzip": ("response 0: status b'HTTP/1.1 501", "hyper: 400 instead of 501 for an unknown transfer coding"),
+    "path with fragment": ("response 0: status b'HTTP/1.1 404 Not Found' vs b'HTTP/1.1 200 OK'", "hyper drops the #fragment of the request target"),
+}
+
+
 def talk(addr, parts, limit=None, wait=8.0):
     host, port = addr.rsplit(":", 1)
     s = socket.create_connection((host, int(port)), timeout=wait)
@@ -188,6 +207,69 @@ def canon(b):
     return head, body
 
 
+def parse(raw):
+    """Responses on one connection: [(status line, {header: [values]}, body)]."""
+    out = []
+    while raw.startswith(b"HTTP/"):
+        head, sep, rest = raw.partition(b"\r\n\r\n")
+        if not sep:
+            out.append((head.split(b"\r\n")[0], {}, b"<incomplete head>")); break
+        lines = head.split(b"\r\n")
+        hdr = {}
+        for l in lines[1:]:
+            k, _, v = l.partition(b":")
+            hdr.setdefault(k.strip().lower(), []).append(v.strip())
+        if b"chunked" in b",".join(hdr.get(b"transfer-encoding", [])).lower():
+            _, body, _ = dechunk(head + b"\r\n\r\n" + rest)
+            # skip to the end of the chunked body (terminating 0 chunk)
+            end = rest.find(b"\r\n0\r\n\r\n")
+            rest = rest[end + 7:] if end >= 0 else b""
+        elif b"content-length" in hdr:
+            n = int(hdr[b"content-length"][0])
+            if rest.startswith(b"HTTP/1.") or len(rest) < n:  # HEAD: no body follows
+                body, rest = b"", rest
+            else:
+                body, rest = rest[:n], rest[n:]
+        else:
+            code = lines[0].split(b" ")[1] if len(lines[0].split(b" ")) > 1 else b""
+            if code.startswith(b"1") or code in (b"204", b"304") or rest.startswith(b"HTTP/1."):
+                body = b""
+            else:
+                body, rest = rest, b""  # until close
+        out.append((lines[0], hdr, body))
+        raw = rest
+    if raw:
+        out.append((b"<trailing data>", {}, raw[:200]))
+    return out
+
+
+FRAMING = {b"date", b"content-length", b"transfer-encoding"}
+
+
+def semantic(a, b, canon_epg=False):
+    """None if a and b are semantically equal, else the reason."""
+    ra, rb = parse(a), parse(b)
+    if len(ra) != len(rb):
+        return f"{len(ra)} vs {len(rb)} responses"
+    for i, ((sa, ha, ba), (sb, hb, bb)) in enumerate(zip(ra, rb)):
+        if sa != sb:
+            return f"response {i}: status {sa!r} vs {sb!r}"
+        strip = lambda h: {k: v for k, v in h.items() if k not in FRAMING}
+        if strip(ha) != strip(hb):
+            return f"response {i}: headers {sorted(strip(ha).items())} vs {sorted(strip(hb).items())}"
+        if b"content-length" in ha and ha[b"content-length"] != hb.get(b"content-length") and (ba or bb):
+            return f"response {i}: Content-Length {ha[b'content-length']} vs {hb.get(b'content-length')}"
+        if canon_epg:
+            ba, bb = PROG.sub(b"", ba) + b"".join(sorted(PROG.findall(ba))), PROG.sub(b"", bb) + b"".join(sorted(PROG.findall(bb)))
+        if ba != bb:
+            return f"response {i}: body {len(ba)} vs {len(bb)} bytes"
+    return None
+
+
+def statuses(b):
+    return [r[0].split(b" ")[1] if len(r[0].split(b" ")) > 1 else r[0] for r in parse(b)]
+
+
 def show(b, n=700):
     return repr(b[:n])[2:-1]
 
@@ -204,19 +286,35 @@ def main():
                 print(f"IDENT  {name}  ({len(a)} bytes)")
                 continue
             a2 = mask(talk(ref, parts))
+            talk(new, parts)  # same requests on both sides: a repeated rescan changes the lineup
             epg = "epg.xml" in name or "sequence" in name or "pipelining" in name
             if (a2 != a or epg) and canon(a) == canon(b) and canon(a2) == canon(a):
                 star += 1
                 print(f"IDENT* {name}  ({len(a)} bytes; reference itself not reproducible, canonically identical)")
                 continue
+            epg_ok = semantic(a, b, canon_epg=epg)
+            if epg_ok is None:
+                star += 1
+                print(f"SAME   {name}  (ref {len(a)}, new {len(b)} bytes; semantically identical)")
+                continue
+            if mode == "proto" and statuses(a) == statuses(b) and all(
+                    not st.startswith(b"2") for st in statuses(a)):
+                star += 1
+                print(f"ERRTXT {name}  status {[x.decode() for x in statuses(a)]} equal, text differs: {epg_ok}")
+                continue
+            if mode == "proto" and name in KNOWN and epg_ok.startswith(KNOWN[name][0]):
+                star += 1
+                print(f"KNOWN  {name}  {KNOWN[name][1]} ({epg_ok[:120]})")
+                continue
             fails += 1
+            print(f"    {epg_ok}")
             print(f"DIFF   {name}  ref={len(a)} new={len(b)} bytes (ref second request {'same' if a2 == a else 'different'})")
             i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
             print(f"    first difference at byte {i}")
             print(f"    ref: {show(a[max(0, i - 200):], 500)}")
             print(f"    new: {show(b[max(0, i - 200):], 500)}")
         print(f"cases: {len(cases)}, byte-identical: {len(cases) - fails - star}, "
-              f"canonically identical (reference not reproducible): {star}, different: {fails}")
+              f"semantically identical or known (IDENT*, SAME, ERRTXT, KNOWN): {star}, different: {fails}")
     else:  # stream: head byte by byte, body (without chunk framing) on the first N bytes
         n = int(sys.argv[4]) if len(sys.argv) > 4 else 1 << 20
         for path in (b"/auto/v10000", b"/auto/v10003"):
@@ -224,7 +322,7 @@ def main():
             a, b = talk(ref, [r], limit=n + 65536, wait=20), talk(new, [r], limit=n + 65536, wait=20)
             ha, ba, sa = dechunk(mask(a))
             hb, bb, sb = dechunk(mask(b))
-            ok_h = ha == hb
+            ok_h = semantic(ha + b"\r\n\r\n", hb + b"\r\n\r\n") is None
             ok_b = ba[:n] == bb[:n] and len(ba) > 0
             print(f"{'IDENT ' if ok_h else 'DIFF  '} head {path.decode()}: {show(ha, 400)}")
             if not ok_h:

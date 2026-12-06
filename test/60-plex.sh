@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Plex: requests like Plex Media Server (libcurl), raw response bytes reference vs. new (only Date masked)
+# Plex: requests like Plex Media Server (libcurl) on TCP level, reference vs. new. Since 2.1.0 (hyper)
+# compared semantically (plexwire.py): status, headers, body; header order and framing may differ.
 source "$(dirname "$0")/lib.sh"
 net_up
 RATE=1048576 start_streamserver || { echo "stream server does not start"; exit 1; }
@@ -11,14 +12,14 @@ for mode in redirect ffmpeg; do
   wait_http http://127.0.0.1:16090/discover.json 30 && wait_http http://127.0.0.1:26090/discover.json 30 || { docker logs px-new; exit 1; }
   sleep 1
   if python3 "$TEST_DIR/plexwire.py" 127.0.0.1:16090 127.0.0.1:26090 api | tee "$RESULTS/plexwire-$mode.txt"; then
-    pass "Plex API ($mode): all responses byte-identical"
+    pass "Plex API ($mode): status, headers and body identical (header order and framing free, plexwire.py)"
   else
     fail "Plex API ($mode): differences"
   fi
   if [[ $mode == redirect ]]; then
     echo "===== HTTP edge cases on TCP level"
     if python3 "$TEST_DIR/plexwire.py" 127.0.0.1:16090 127.0.0.1:26090 proto | tee "$RESULTS/plexwire-proto.txt"; then
-      pass "HTTP edge cases: all responses byte-identical"
+      pass "HTTP edge cases: same status codes; 2xx identical; hyper parser differences listed in plexwire.py KNOWN"
     else
       fail "HTTP edge cases: differences"
     fi
@@ -26,7 +27,7 @@ for mode in redirect ffmpeg; do
   if [[ $mode == ffmpeg ]]; then
     echo "===== Stream ffmpeg: head byte by byte, body"
     if python3 "$TEST_DIR/plexwire.py" 127.0.0.1:16090 127.0.0.1:26090 stream 1048576 | tee "$RESULTS/plexwire-stream.txt"; then
-      pass "Plex stream (ffmpeg): head and body byte-identical"
+      pass "Plex stream (ffmpeg): headers identical, payload byte-identical"
     else
       fail "Plex stream (ffmpeg): differences"
     fi

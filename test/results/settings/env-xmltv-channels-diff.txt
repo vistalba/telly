@@ -23,6 +23,7 @@ IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
 IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
 IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
 IDENT* = identical after normalising the order of <programme> elements and of <channel> elements sharing an id (random in the reference already)
+IDENTf = identical except framing (Content-Length instead of chunked, hyper since 2.1.0)
 IDENT~ = /debug.json identical without the source keys removed in 2.1.0
 cases: 24, identical: 24, different: 0
 IDENT /auto/v10000 (301, 'http://streamsrv:8000/stream1.ts') (301, 'http://streamsrv:8000/stream1.ts')

@@ -5,7 +5,6 @@
 
 mod cli;
 mod gofmt;
-mod gohttp;
 mod gotime;
 mod gourl;
 mod goxml;
@@ -16,6 +15,7 @@ mod manage;
 mod metrics;
 mod panic;
 mod sd;
+mod server;
 mod ssdp;
 mod viper;
 mod web;

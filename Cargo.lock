@@ -366,6 +366,7 @@ dependencies = [
  "http",
  "http-body",
  "httparse",
+ "httpdate",
  "itoa",
  "pin-project-lite",
  "smallvec",
@@ -1175,7 +1176,10 @@ version = "2.1.0"
 dependencies = [
  "bytes",
  "flate2",
+ "http-body",
  "httpdate",
+ "hyper",
+ "hyper-util",
  "if-addrs",
  "jiff",
  "regex",

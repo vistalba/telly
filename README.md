@@ -8,8 +8,9 @@ image `docker.io/simonfr/tellytv:latest`.
 Rust port by **vistalba**, based on telly by Tom Bowditch. MIT License (see [License](#license)).
 
 * Plex sees the same device: every response Plex requests (`discover.json`, `lineup.json`,
-  `lineup_status.json`, `device.xml`, `epg.xml`, streams, SSDP) is byte-identical to the
-  reference image, tested on TCP level with Plex's own request patterns.
+  `lineup_status.json`, `device.xml`, `epg.xml`, streams, SSDP) has the same status, headers and
+  content as the reference image, tested on TCP level with Plex's own request patterns. Since 2.1.0
+  the HTTP layer is [hyper](https://hyper.rs); header order and framing may differ ([ADR-11](docs/DECISIONS.md)).
 * The existing deployment environment variables (`TELLY_IPTV_PLAYLIST`, `TELLY_IPTV_STREAMS`, ...)
   **work**. In the reference image they were silently ignored.
 * Pure Rust (no Go, no C code; musl libc linked statically), `#![forbid(unsafe_code)]`, non-root,

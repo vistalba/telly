@@ -1,77 +1,77 @@
 == discovery-identity
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: discovery-identity: endpoints, redirects and log identical
 == discovery-uuid
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: discovery-uuid: endpoints, redirects and log identical
 == discovery-device-fields
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: discovery-device-fields: endpoints, redirects and log identical
 == discovery-ssdp-off
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: discovery-ssdp-off: endpoints, redirects and log identical
 == iptv-streams-1
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: iptv-streams-1: endpoints, redirects and log identical
 == iptv-starting-channel
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: iptv-starting-channel: endpoints, redirects and log identical
 == iptv-xmltv-channels-off
-   44 identical, 0 different, channels ref=18 new=18
+   45 identical, 0 different, channels ref=18 new=18
 PASS: iptv-xmltv-channels-off: endpoints, redirects and log identical
 == iptv-playlist-legacy
-   50 identical, 0 different, channels ref=24 new=24
+   51 identical, 0 different, channels ref=24 new=24
 PASS: iptv-playlist-legacy: endpoints, redirects and log identical
 == iptv-playlist-legacy-filter-regex
-   29 identical, 0 different, channels ref=3 new=3
+   30 identical, 0 different, channels ref=3 new=3
 PASS: iptv-playlist-legacy-filter-regex: endpoints, redirects and log identical
 == log-level-debug
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: log-level-debug: endpoints, redirects and log identical
 == log-level-warn
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: log-level-warn: endpoints, redirects and log identical
 == web-base-address-hostname
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: web-base-address-hostname: endpoints, redirects and log identical
 == misc-ignore-epg-icons
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: misc-ignore-epg-icons: endpoints, redirects and log identical
 == source-remote-http
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-remote-http: endpoints, redirects and log identical
 == source-remote-gzip
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-remote-gzip: endpoints, redirects and log identical
 == source-two-sources
-   50 identical, 0 different, channels ref=24 new=24
+   51 identical, 0 different, channels ref=24 new=24
 PASS: source-two-sources: endpoints, redirects and log identical
 == source-provider-name
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-provider-name: endpoints, redirects and log identical
 == source-no-epg
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-no-epg: endpoints, redirects and log identical
 == source-filter-group
-   32 identical, 0 different, channels ref=6 new=6
+   33 identical, 0 different, channels ref=6 new=6
 PASS: source-filter-group: endpoints, redirects and log identical
 == source-filter-key-missing
-   36 identical, 0 different, channels ref=10 new=10
+   37 identical, 0 different, channels ref=10 new=10
 PASS: source-filter-key-missing: endpoints, redirects and log identical
 == source-filter-raw
-   27 identical, 0 different, channels ref=1 new=1
+   28 identical, 0 different, channels ref=1 new=1
 PASS: source-filter-raw: endpoints, redirects and log identical
 == source-include-only
-   36 identical, 0 different, channels ref=10 new=10
+   37 identical, 0 different, channels ref=10 new=10
 PASS: source-include-only: endpoints, redirects and log identical
 == source-keys
-   44 identical, 0 different, channels ref=18 new=18
+   45 identical, 0 different, channels ref=18 new=18
 PASS: source-keys: endpoints, redirects and log identical
 == source-removed-keys
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-removed-keys: endpoints, redirects and log identical
 == source-credentials
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: source-credentials: endpoints, redirects and log identical
 == source-sort-key (fixed in 2.0.1)
 PASS: source-sort-key: numbers assigned in group-title order Film, News, Sport (stable)
@@ -84,29 +84,29 @@ PASS: source-udpxy: multicast redirected to udpxy, other channels unchanged
 == web-base-address-unresolvable (fixed in 2.0.1)
 PASS: web-base-address-unresolvable: starts with a warning, BaseURL uses the host name
 == env-starting-channel
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-starting-channel: endpoints, redirects and log identical
 == env-xmltv-channels
-   44 identical, 0 different, channels ref=18 new=18
+   45 identical, 0 different, channels ref=18 new=18
 PASS: env-xmltv-channels: endpoints, redirects and log identical
 == env-streams
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-streams: endpoints, redirects and log identical
 == env-device-fields
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-device-fields: endpoints, redirects and log identical
 == env-device-id-and-name
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-device-id-and-name: endpoints, redirects and log identical
 == env-ssdp-off
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-ssdp-off: endpoints, redirects and log identical
 == env-base-address
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-base-address: endpoints, redirects and log identical
 == env-log-level
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-log-level: endpoints, redirects and log identical
 == env-ignore-epg-icons
-   40 identical, 0 different, channels ref=14 new=14
+   41 identical, 0 different, channels ref=14 new=14
 PASS: env-ignore-epg-icons: endpoints, redirects and log identical

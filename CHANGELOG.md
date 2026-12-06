@@ -6,6 +6,11 @@ versions: [Semantic Versioning](https://semver.org/). Image tags follow the vers
 
 ## [2.1.0] - unreleased
 
+### Changed
+* HTTP server: hyper instead of the own rebuild of Go `net/http` (ADR-11). Plex requests get the same status,
+  headers and body; header order, `Content-Length` instead of chunked for larger bodies and the handling of
+  malformed requests may differ.
+
 ### Removed
 * `[[Source]]` keys `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`: no effect in telly 1.1.0.8.
   They are ignored like unknown keys, existing config files start unchanged. The debug log of the
