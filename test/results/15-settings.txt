@@ -34,8 +34,6 @@ PASS: log-level-warn: endpoints, redirects and log identical
 == web-base-address-hostname
    39 identical, 0 different, channels ref=14 new=14
 PASS: web-base-address-hostname: endpoints, redirects and log identical
-== web-base-address-unresolvable
-PASS: web-base-address-unresolvable: both refuse to start, same message
 == misc-ignore-epg-icons
    39 identical, 0 different, channels ref=14 new=14
 PASS: misc-ignore-epg-icons: endpoints, redirects and log identical
@@ -78,14 +76,16 @@ PASS: source-credentials: endpoints, redirects and log identical
 == source-cache-files
    39 identical, 0 different, channels ref=14 new=14
 PASS: source-cache-files: endpoints, redirects and log identical
-== source-sort-key (fixed in 2.0.0)
+== source-sort-key (fixed in 2.0.1)
 PASS: source-sort-key: numbers assigned in group-title order Film, News, Sport (stable)
-== source-sort-key-reverse (fixed in 2.0.0)
+== source-sort-key-reverse (fixed in 2.0.1)
 PASS: source-sort-key-reverse: numbers assigned in reverse group-title order Sport, News, Film (stable)
-== source-sort-key-missing (fixed in 2.0.0)
+== source-sort-key-missing (fixed in 2.0.1)
 PASS: source-sort-key-missing: order kept, warning logged
-== source-udpxy (fixed in 2.0.0)
+== source-udpxy (fixed in 2.0.1)
 PASS: source-udpxy: multicast redirected to udpxy, other channels unchanged
+== web-base-address-unresolvable (fixed in 2.0.1)
+PASS: web-base-address-unresolvable: starts with a warning, BaseURL uses the host name
 == env-starting-channel
    39 identical, 0 different, channels ref=14 new=14
 PASS: env-starting-channel: endpoints, redirects and log identical

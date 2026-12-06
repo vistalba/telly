@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs a check script against one telly instance (settings fixed in 2.0.0, test/15-settings.sh).
+"""Runs a check script against one telly instance (settings fixed in 2.0.1, test/15-settings.sh).
 Usage: fixedcheck.py <port> <logfile> <checkfile>. The check can use lineup() -> [(number, name)],
 redirect(n) -> (status, Location) and log (start-up log text); it fails with an AssertionError."""
 import sys, json, http.client

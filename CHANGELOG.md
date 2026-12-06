@@ -11,6 +11,8 @@ versions: [Semantic Versioning](https://semver.org/). Image tags follow the vers
   telly 1.1.0.8 rewrote the URL but streamed the original `udp://` address.
 * `SortKey`/`SortReverse`: tracks are sorted by the tag (ascending, stable; `SortReverse`: descending)
   before numbering. telly 1.1.0.8 stopped at start-up when the tag existed and did nothing otherwise.
+* `Base-Address` with a host name that does not resolve in the container: warning instead of
+  stopping at start-up (Plex resolves the name itself).
 
 ### Added
 * `docs/CONFIGURATION.md`: reference of every setting, independent of the upstream docs.

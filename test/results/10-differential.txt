@@ -81,7 +81,8 @@ level=info msg="Loaded 6 channels into the lineup from testsource"
 PASS: Logs identical (without time stamps/latency)
 --- Determinism of the reference: /epg.xml over 8 restarts of the reference image
       1 02bc27c7eef09d0955c2bb834359ee39
-      7 f2b49300b1520645dcf2ffcfccb2a5bb
+      1 d85b7086fcaf3a9b767f114a86780aa5
+      6 f2b49300b1520645dcf2ffcfccb2a5bb
 INFO: the reference does not serve epg.xml deterministically (order of the programmes)
 --- /metrics (informational, not compared)
 ref: 63 lines, new: 47 lines

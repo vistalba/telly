@@ -115,8 +115,6 @@ variant log-level-debug "${G//Level = \"info\"/Level = \"debug\"}$SRC"
 variant log-level-warn "${G//Level = \"info\"/Level = \"warn\"}$SRC"
 # [Web]
 variant web-base-address-hostname "${G//192.0.2.10:6077/filesrv:8080}$SRC"
-# original: a host name that does not resolve stops telly at start-up
-variant web-base-address-unresolvable "${G//192.0.2.10:6077/tv.example.invalid:8080}$SRC"
 # [Misc]
 variant misc-ignore-epg-icons "$G[Misc]
   Ignore-EPG-Icons = true
@@ -159,7 +157,7 @@ variant source-credentials "$G${SRC}  Username = \"user\"
 "
 variant source-cache-files "$G${SRC}  CacheFiles = true
 "
-# Settings fixed in 2.0.0 (ADR-9): the reference behaves differently by design, so the new image is
+# Settings fixed in 2.0.1 (ADR-9): the reference behaves differently by design, so the new image is
 # checked against the expected behaviour. fixed <name> <toml> <python check>; the check can use
 # lineup() -> [(number, name)], redirect(n) -> (status, Location) and log (start-up log).
 fixed() {
@@ -169,7 +167,7 @@ fixed() {
   rmc s-new
   docker run -d --name s-new --network "$NET" -p "127.0.0.1:27077:6077" -e TZ=Europe/Zurich -e TELLY_ENV_COMPAT=false \
     -v "$DATA:/media:ro" -v "$OUT/$name.toml:/etc/telly/telly.config.toml:ro" "$NEW_IMAGE" >/dev/null
-  echo "== $name (fixed in 2.0.0)"
+  echo "== $name (fixed in 2.0.1)"
   if ! wait_http http://127.0.0.1:27077/discover.json 15; then fail "$name: does not start"; docker logs s-new 2>&1 | tail -5; rmc s-new; return; fi
   sleep 0.5; docker logs s-new 2>&1 | sed -E 's/time="[^"]*" //' > "$OUT/$name-log-new.txt"
   if python3 "$TEST_DIR/fixedcheck.py" 27077 "$OUT/$name-log-new.txt" "$OUT/$name-check.py" > "$OUT/$name-check.txt" 2>&1; then
@@ -205,6 +203,13 @@ for n in multi:
     assert (st, loc) == (301, "http://udpxy.example.invalid:4022/udp/239.1.2.3:1234/"), (st, loc)
 st, loc = redirect("7"); print("7", st, loc); assert loc.startswith("http://streamsrv:8000/"), loc
 print("multicast redirected to udpxy, other channels unchanged")'
+fixed web-base-address-unresolvable "${G//192.0.2.10:6077/tv.example.invalid:8080}$SRC" '
+assert "base address does not resolve here" in log and "starting anyway" in log, log
+st, loc = redirect(lineup()[0][0]); assert st == 301, st
+import http.client, json
+c = http.client.HTTPConnection("127.0.0.1", 27077, timeout=10); c.request("GET", "/discover.json")
+d = json.loads(c.getresponse().read()); assert d["BaseURL"] == "http://tv.example.invalid:8080", d
+print("starts with a warning, BaseURL uses the host name")'
 # Environment variables (TELLY_<SECTION>_<KEY>, ADR-3): new image with ENV = reference with config value
 variant_env() { # variant_env <name> <reference config> <env...>; new image: base config + ENVs
   local name=$1 cfg=$2; shift 2

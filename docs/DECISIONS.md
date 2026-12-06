@@ -98,9 +98,11 @@ Replacement: differential tests against the running reference image (record/repl
   by empty strings otherwise. Now a stable sort by the tag value, ascending, `SortReverse`
   descending (the upstream README: "sort alphabetically"); a tag no track has logs a warning.
   Evidence: `settings:source-sort-key*`.
-- Kept as in 1.1.0.8: `Favorites`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive` (no
-  defined behaviour), `Filter` matching a missing tag as empty string, `Base-Address` resolution at
-  start-up (`docs/CONFIGURATION.md`).
+- **`Base-Address`** (2.0.1): a host name that did not resolve stopped telly at start-up; the resolved
+  address is only used for plausibility checks (0.0.0.0, localhost). Now a warning; Plex resolves the
+  name itself. Syntax errors (invalid port) still stop, identical to the reference.
+  Evidence: `settings:web-base-address-unresolvable`, `10-differential` (start-up errors).
+- Kept as in 1.1.0.8: `Filter` matching a missing tag as empty string.
 
 ## ADR-10 Versioning and reference image
 - Own Semantic Versioning from 2.0.0 (1.x would be confused with telly 1.1.0.8). `--version` stays empty as in the reference

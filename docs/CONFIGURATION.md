@@ -88,7 +88,7 @@ Notes:
 | Key | Default | Effect | Tested |
 |---|---|---|---|
 | `Listen-Address` | `localhost:6077` | address and port telly listens on; in a container use `0.0.0.0:6077`. **2.0.0**: a host name (e.g. the Kubernetes service `telly:6077`) listens on all interfaces | `02-env-mapping`, `10-differential` |
-| `Base-Address` | `localhost:6077` | address Plex uses to reach telly: `BaseURL`, `LineupURL`, stream URLs. A host name must resolve at start-up, otherwise telly stops ("Error when parsing Base addresses") | `settings:web-base-address-*`, `settings:env-base-address` |
+| `Base-Address` | `localhost:6077` | address Plex uses to reach telly: `BaseURL`, `LineupURL`, stream URLs. **2.0.1**: a host name that does not resolve in the container only logs a warning (1.1.0.8 stopped); Plex must be able to resolve it. An invalid port still stops telly | `settings:web-base-address-hostname`, `settings:web-base-address-unresolvable` (fixed), `settings:env-base-address` |
 
 ## [Misc]
 
@@ -152,10 +152,9 @@ Upstream README examples use `Sort = ...`; the actual key is `SortKey`.
 
 ## Original behaviour that was kept
 
-Fixed in 2.0.0/2.0.1 (ADR-9): `--log.requests`, Schedules Direct, `Udpxy`, `SortKey`.
+Fixed in 2.0.0/2.0.1 (ADR-9): `--log.requests`, Schedules Direct, `Udpxy`, `SortKey`, `Base-Address`.
 Still as in 1.1.0.8:
 
 * `Filter` with a missing `FilterKey` tag: the track is matched as empty string.
 * `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive`: accepted, no
   effect (unfinished features of 1.1.0.8 without a defined behaviour).
-* `Base-Address` with a host name that does not resolve stops telly at start-up.

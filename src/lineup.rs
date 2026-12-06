@@ -826,7 +826,7 @@ impl Lineup {
             }
         };
         if !src.sort_key.is_empty() && tracks.len() > 1 {
-            // Fixed in 2.0.0 (telly 1.1.0.8 stopped when the key existed, ADR-9): stable sort by
+            // Fixed in 2.0.1 (telly 1.1.0.8 stopped when the key existed, ADR-9): stable sort by
             // the tag value, ascending (SortReverse: descending); tracks without the tag count as "".
             let key = &src.sort_key;
             if tracks.iter().any(|t| t.tags.contains_key(key)) {

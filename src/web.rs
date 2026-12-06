@@ -528,7 +528,7 @@ impl App {
         if item.channel.track.uri.is_none() {
             return Resp::empty(500);
         }
-        // The stream URL: the track URI, rewritten for udpxy when configured. Fixed in 2.0.0
+        // The stream URL: the track URI, rewritten for udpxy when configured. Fixed in 2.0.1
         // (telly 1.1.0.8 rewrote it but streamed the original multicast URI, ADR-9).
         let uri = item.channel.stream_url.clone();
         log_info!("Serving channel number {id}");
