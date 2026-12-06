@@ -1,0 +1,2 @@
+MCAST b'NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nNT: upnp:rootdevice\r\nNTS: ssdp:alive\r\nUSN: uuid:12345678-AE2A-4E54-BBC9-33AF7D5D6A92::upnp:rootdevice\r\nLOCATION: http://192.0.2.10:6077/device.xml\r\nSERVER: SwisscomTV\r\nCACHE-CONTROL: max-age=1800\r\n\r\n'
+REPLY b'HTTP/1.1 200 OK\r\nST: upnp:rootdevice\r\nUSN: uuid:12345678-AE2A-4E54-BBC9-33AF7D5D6A92::upnp:rootdevice\r\nLOCATION: http://192.0.2.10:6077/device.xml\r\nSERVER: SwisscomTV\r\nCACHE-CONTROL: max-age=1800\r\n\r\n'

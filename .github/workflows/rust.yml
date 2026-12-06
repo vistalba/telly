@@ -1,39 +1,43 @@
-# CI fuer den Rust-Port: prueft auch jeden Dependabot-PR.
+# CI: prueft jeden Push und jeden Dependabot-PR (Crates, Basis-Images, Actions).
 name: rust
 on:
   push:
-    paths: [rust/**, .github/workflows/rust.yml]
   pull_request:
-    paths: [rust/**, .github/workflows/rust.yml]
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: rust/app
     steps:
       - uses: actions/checkout@v6
-      - name: Toolchain
-        run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
+      - name: Toolchain (Version aus der FROM-Zeile im Dockerfile)
+        run: |
+          v=$(sed -n 's/^FROM rust:\([0-9.]*\)-alpine.*/\1/p' Dockerfile)
+          test -n "$v"
+          rustup toolchain install "$v" --profile minimal -c clippy,rustfmt
+          rustup default "$v"
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
       - name: cargo audit
-        run: cargo install --locked cargo-audit && cargo audit --deny warnings
+        run: cargo install --locked cargo-audit@0.23.0 && cargo audit --deny warnings
   image:
     needs: check
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with: { fetch-depth: 1 }
-      - run: bash rust/build.sh
-      - name: Smoke-Test
+      - run: bash build.sh
+      - name: Smoke-Test mit den Deployment-ENVs (ohne Config-Datei)
         run: |
-          img=$(cat .last-image-rust)
+          img=$(cat .last-image)
           docker run --rm "$img" --version
-          docker run -d --name t -p 6077:6077 \
-            -v "$PWD/test/data:/media:ro" "$img" --iptv.playlist=/media/list.m3u --web.listen-address=:6077
-          for i in $(seq 20); do curl -fsS http://127.0.0.1:6077/lineup.json && break; sleep 1; done
-          curl -fsS http://127.0.0.1:6077/discover.json
+          docker network create t
+          docker run -d --name telly --network t -p 6077:6077 -v "$PWD/test/data:/media:ro" \
+            -e TZ=Europe/Zurich -e TELLY_IPTV_PLAYLIST=/media/list.m3u -e TELLY_WEB_LISTEN_ADDRESS=telly:6077 \
+            -e TELLY_IPTV_STREAMS=4 -e TELLY_DISCOVERY_FRIENDLYNAME=SwisscomTV -e TELLY_DISCOVERY_DEVICEID=12345678 "$img"
+          for i in $(seq 20); do curl -fsS -o /dev/null http://127.0.0.1:6077/lineup.json && break; sleep 1; done
+          docker logs telly
+          curl -fsS http://127.0.0.1:6077/discover.json | tee /dev/stderr | grep -q '"FriendlyName":"SwisscomTV"'
+          curl -fsS http://127.0.0.1:6077/discover.json | grep -q '"TunerCount":4'
+          test "$(curl -fsS http://127.0.0.1:6077/lineup.json | jq length)" -gt 0

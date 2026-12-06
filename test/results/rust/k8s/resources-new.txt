@@ -1,2 +1,0 @@
-kubelet stats: cpu=1.45m workingSet=2.2Mi rss=1.6Mi
-cgroup: mem_limit=64Mi mem_usage=2Mi mem_peak=5Mi oom_kills=0 cpu_quota_us=5000 cpu_period_us=100000 nr_periods 576 nr_throttled 8 throttled_time 201405685 nr_bursts 0 burst_time 0 

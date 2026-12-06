@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# 5a Differential-Test: Referenz vs. neues Image, identische ENVs + Config + M3U/EPG
+# Differential-Test: Referenz vs. neues Image, identische effektive Eingaben (ENVs + Config + M3U/EPG).
+# Die Referenz ignoriert die Deployment-ENVs; Rust wendet sie an (ADR-3). Fuer den reinen Engine-Vergleich
+# laeuft Rust hier mit TELLY_ENV_COMPAT=false (Referenz kennt die Variable nicht). ENV-Wirkung: 02-env-mapping, 60-plex.
 source "$(dirname "$0")/lib.sh"
+DEPLOY_ENV+=(-e TELLY_ENV_COMPAT=false)
 net_up
 echo "REF=$REF_IMAGE NEW=$NEW_IMAGE"
 start_telly t-ref "$REF_IMAGE" 16077 telly.config.toml

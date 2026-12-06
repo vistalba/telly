@@ -1,51 +1,54 @@
-# REPORT Telly Drop-in (Go)
+# REPORT Rust-Port (Branch `rust-port`)
 
-Image: `localhost/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1`
-Build: `./build.sh`. Tests: `cd test && make test` (Ergebnisse `test/results/go/`).
-Rust-Port: Branch `rust-port`, siehe `rust/REPORT.md`.
+Image: `localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3`
+Build: `rust/build.sh` (Tag-Schema fest, nie `:latest`). Tests: `cd test && make test IMPL=rust`.
+Rohausgaben: `test/results/rust/*.txt`.
 
 ## Ergebnis
-**Drop-in: ja**, für das bestehende Deployment (Plex, Probes, ENVs, Mounts, Ressourcen).
-Abweichungen nur in Randfällen ausserhalb des Plex-Pfads (siehe unten).
+**Drop-in: ja.** Deployment unverändert, nur `image:` getauscht.
 
-## Referenz-Image `docker.io/simonfr/tellytv:latest`
-| | Referenz | Neu |
+## Beweise
+| Test | Ergebnis | Datei |
 |---|---|---|
-| Basis | Alpine 3.15.0 | Alpine 3.25.0 |
-| Go | 1.17.6 | 1.27.4 |
-| User | root | 65532 |
-| EXPOSE | 8080 | 8080, 6077 |
-| ffmpeg / tzdata | ja / nein | ja / ja |
-| trivy HIGH/CRITICAL | 121/17 | 0/0 |
+| ENV-Mapping (6 Deployment-ENVs) | identisch zur Referenz (wirken dort nicht); Opt-in `TELLY_ENV_COMPAT=true` setzt alle 6 | 02-env-mapping.txt |
+| Differential Basis | 24/24 Endpunkte identisch (Status, Header, Body), Logs identisch | 10-differential.txt |
+| Differential Full-Daten + Randfälle | 85/85 identisch, Logs identisch | 10-differential.txt |
+| Debug-Logs | identisch bis auf Zeile "Build context" (Compiler-Version) | 10-differential.txt |
+| Startfehler | 9/9 gleiche Meldung, Exit 2 | 10-differential.txt |
+| `--help`, `--version` | identisch (ausser Go-Version-Zeile) | 10-differential.txt |
+| Stream redirect (Plex-Pfad `/auto/vN`) | byte-identisch zur Quelle, 301 + Location identisch, 5. Verbindung identisch behandelt | 20-stream.txt |
+| Stream ffmpeg | Status/Content-Type identisch, ffprobe gleiche Streams/Frames, 5 parallele identisch | 20-stream.txt |
+| trivy HIGH/CRITICAL | Referenz 121/17, Rust **0/0** | trivy-summary.txt |
+| cargo audit (RustSec, inkl. unmaintained) | 0 Advisories | cargo-audit.txt |
+| unsafe | `#![forbid(unsafe_code)]` | 30-security.txt |
+| non-root / read-only / cap-drop ALL | UID 65532, Lineup, Rescan und ffmpeg-Stream ok | 30-security.txt |
+| Zeitzone | Logs in Europe/Zurich (+01:00), EPG unverändert | 40-timezone.txt |
+| K8s (kind) Original-Manifest, nur image | Probes grün, 300 s Soak mit Last (970 Requests, 0 Fehler), Restarts 0 | 50-k8s.txt |
+| K8s securityContext | grün | 50-k8s.txt |
+| Rollback auf Referenz und wieder vorwärts | grün | 50-k8s.txt |
 
-## ENV-Mapping
-Die 6 Deployment-ENVs wirken im Referenz-Image **nicht** (Viper 1.1.0 `AutomaticEnv` ohne Key-Replacer, `TELLY_IPTV_PLAYLIST` wird nicht auf `iptv.playlist` gemappt).
-Konfiguration kommt aus `/etc/telly/telly.config.toml` (Secret). Neues Image verhält sich gleich.
-Opt-in `TELLY_ENV_COMPAT=true` aktiviert das Mapping. Beleg: `02-env-mapping.txt`.
+## Ressourcen (K8s, gleiche Last, Limits 50m/64Mi)
+| Image | CPU | Working Set | Peak |
+|---|---|---|---|
+| Referenz | ca. 3 mCPU | 6 bis 7 MiB | 7 MiB |
+| Go neu | ca. 3 mCPU | ca. 8 MiB | 9 MiB |
+| Rust | ca. 1.5 mCPU | ca. 2 MiB | 4 bis 5 MiB |
 
-## Beweise (test/results/go)
-| Test | Ergebnis |
-|---|---|
-| 02 ENV | A, B, C PASS |
-| 10 Differential Basis | 24/24 identisch, Logs identisch |
-| 10 Full-Daten/Randfälle | 75/85 identisch, 10 Abweichungen (unten) |
-| 10 Startfehler | 8/9 identisch, 1 Fehlertext abweichend |
-| 20 Stream | redirect byte-identisch, ffmpeg gleiche Streams/Frames, 5. Verbindung identisch behandelt |
-| 30 Sicherheit | trivy 0/0, govulncheck Quellcode und Binary ohne Befund, UID 65532, read-only Root-FS inkl. ffmpeg |
-| 40 Zeitzone | Logs in Europe/Zurich, EPG unverändert |
-| 50 K8s | Original-Manifest nur image getauscht, 300 s Soak (970 Requests, 0 Fehler), Peak 9 MiB < 64 MiB, securityContext, Rollback und vorwärts grün |
+Image-Grösse (unkomprimiert): Referenz 135 MB, Go neu 249 MB, Rust 220 MB. Der Grossteil ist ffmpeg (Alpine 3.25).
 
-## Abweichungen Go-Image (Ursache: neuere Go/gin-Versionen)
-| Fall | Referenz | Neu |
-|---|---|---|
-| XML-Antworten > 2 KB (`/epg.xml`, `?a.xml`) | chunked | Content-Length (gleicher Body) |
-| `/manage/favicon.ico` | `image/x-icon` | `image/vnd.microsoft.icon` |
-| `/manage/assets/` Verzeichnisliste | `<pre>` | mit `<!doctype html>` |
-| 404 unter `/manage/...` | "404 page not found" | leerer Body |
-| Debug-Log | | zusätzliche gin-Warnung "trusted all proxies", Redirect-Text |
-| Start mit `--web.base-address=localhost:x` | `address tcp/x: unknown port` | `lookup tcp/x: unknown port` |
+## Plex
+- Alle Endpunkte, die Plex für HDHomeRun nutzt (`/discover.json`, `/lineup_status.json`, `/lineup.json`, `/device.xml`, `/epg.xml`, `/auto/vN`) sind byte-identisch zum Referenz-Image.
+- SSDP-Announcements: im Code wie go-ssdp nachgebaut, im Test nicht gegen die Referenz verglichen (**ungeprüft**).
+- Ein Stream aus der m3u-Datei wird im Cluster abgespielt und kommt byte-identisch an.
+- **Ungeprüft:** echter Plex-Server Ende-zu-Ende. Ein Plex Media Server (1.43.6) lief im Test, er verweigert die Tuner-API (`/media/grabbers/devices`) ohne Plex-Konto mit 403. Für die DVR-Funktion braucht es ausserdem Plex Pass.
 
-Keiner dieser Fälle betrifft Plex, Probes oder das Deployment. Lösung, falls nötig: Rust-Image (alle Fälle identisch) oder weitere Patches.
+## Abweichungen
+Siehe `DECISIONS.md` ADR-7. Keine betrifft Plex, Probes oder das Deployment.
 
-## Tests ausführen
-`cd test && make test` (Go) bzw. `make test IMPL=rust`. `EXTRA_CA=<bundle>` bei TLS-Proxy. `make quick` ohne K8s.
+## Dependabot
+`.github/dependabot.yml`: cargo (`/rust/app`), docker (`/rust`, `/`), gomod (`/overlay`), github-actions.
+FROM-Zeilen literal mit Tag und Digest, `build.sh` liest Versionen daraus.
+CI `.github/workflows/rust.yml` (fmt, clippy, test, cargo audit, Image-Build und Smoke-Test). **Ungeprüft:** Die CI ist hier nicht gelaufen, es gibt kein GitHub-Remote.
+
+## Unit-Tests / Lints
+`cargo test`: 32 bestanden. `cargo clippy --all-targets -D warnings`: sauber. `cargo fmt --check`: sauber.

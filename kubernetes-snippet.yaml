@@ -4,7 +4,7 @@ spec:
     spec:
       containers:
       - name: telly
-        image: <REGISTRY>/tellytv:1.1.0.8-g6208fd1-go1.27.4-alpine3.25.0-r1
+        image: <REGISTRY>/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5
         # Optional (getestet, auch mit dem alten Image rollback-faehig, da UID explizit gesetzt):
         securityContext:
           runAsNonRoot: true

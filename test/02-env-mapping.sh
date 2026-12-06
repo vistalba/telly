@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Schritt 2: Wirkung der 6 Deployment-ENVs (ohne Config-Datei, damit nur ENVs wirken)
+# Wirkung der 6 Deployment-ENVs: Referenz ignoriert sie, Rust wendet sie an
 source "$(dirname "$0")/lib.sh"
 net_up
 q() { docker exec "$1" wget -qO- "http://127.0.0.1:6077/$2" 2>/dev/null || docker exec "$1" wget -qO- "http://telly:6077/$2"; }
@@ -15,24 +15,43 @@ run() { # run <name> <image> [docker args]
   docker run -d --name "$name" --network "$NET" --network-alias telly -v "$DATA:/media:ro" "$@" "$img" >/dev/null
   for _ in $(seq 1 50); do q "$name" discover.json >/dev/null 2>&1 && break; sleep 0.2; done
 }
+LISTEN_ANY='^(0\.0\.0\.0|::|:::|\[::\]):6077$'
+want() { [[ "$1" == "FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen="* ]] && [[ "${1##*listen=}" =~ $LISTEN_ANY ]]; }
+
 echo "== A) Deployment-ENVs (underscore), keine Config"
 run e-ref "$REF_IMAGE" "${DEPLOY_ENV[@]}"; A_REF=$(summary e-ref); rmc e-ref
-run e-new "$NEW_IMAGE" "${DEPLOY_ENV[@]}"; A_NEW=$(summary e-new); rmc e-new
+run e-new "$NEW_IMAGE" "${DEPLOY_ENV[@]}"; A_NEW=$(summary e-new); docker logs e-new 2>&1 | grep -E 'TELLY_|listening|Loaded' | sed -E 's/time="[^"]*" //'; rmc e-new
 echo "ref: $A_REF"; echo "new: $A_NEW"
-[[ "$A_REF" == "$A_NEW" ]] && pass "A: Verhalten identisch (ENVs wirken in beiden Images nicht)" || fail "A: unterschiedlich"
+echo "Referenz ignoriert die ENVs (viper ohne Key-Replacer), Rust wendet sie an."
+want "$A_NEW" && pass "A: Rust setzt alle 6 Deployment-ENVs um (Bind auf alle Interfaces, Port 6077)" || fail "A: ENVs wirken nicht wie erwartet"
 
-echo "== B) Gleiche Werte mit viper-Schreibweise (Punkt/Bindestrich) als Beweis fuer die Ursache"
+echo "== B) Gleiche Werte mit viper-Schreibweise (Punkt/Bindestrich), von beiden gelesen"
 DOT_ENV=(-e TELLY_IPTV.PLAYLIST=/media/list.m3u -e TELLY_IPTV.STREAMS=4 -e TELLY_WEB.LISTEN-ADDRESS=0.0.0.0:6077
          -e TELLY_WEB.BASE-ADDRESS=192.0.2.10:6077 -e TELLY_DISCOVERY.DEVICE-FRIENDLY-NAME=SwisscomTV -e TELLY_DISCOVERY.DEVICE-ID=12345678)
 run e-ref "$REF_IMAGE" "${DOT_ENV[@]}"; B_REF=$(summary e-ref); rmc e-ref
 run e-new "$NEW_IMAGE" "${DOT_ENV[@]}"; B_NEW=$(summary e-new); rmc e-new
 echo "ref: $B_REF"; echo "new: $B_NEW"
-[[ "$B_REF" == "$B_NEW" ]] && pass "B: identisch, viper liest TELLY_<key> ohne Key-Replacer" || fail "B: unterschiedlich"
+[[ "$B_REF" == "$B_NEW" ]] && pass "B: identisch" || fail "B: unterschiedlich"
+[[ "$A_NEW" == "${B_NEW%listen=*}listen=${A_NEW##*listen=}" ]] && pass "A=B: Deployment-ENVs ergeben in Rust dieselbe Wirkung wie die Referenz mit viper-Schreibweise" || fail "A und B unterschiedlich"
 
-echo "== C) Neues Image mit Opt-in TELLY_ENV_COMPAT=true (nicht Default)"
-run e-new "$NEW_IMAGE" "${DEPLOY_ENV[@]}" -e TELLY_ENV_COMPAT=true -e TELLY_WEB_BASE_ADDRESS=192.0.2.10:6077
-C_NEW=$(summary e-new); C_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' e-new); echo "new+compat: $C_NEW (Container-IP $C_IP, 'telly' loest auf diese IP auf)"; docker logs e-new 2>&1 | grep -E 'ENV_COMPAT|Loaded' | sed -E 's/time="[^"]*" //'
-rmc e-new
-echo "Hinweis: TELLY_WEB_LISTEN_ADDRESS=telly:6077 bindet nur auf die IP, auf die 'telly' aufloest (nicht 0.0.0.0, nicht Loopback)."
-[[ "$C_NEW" == "FriendlyName=SwisscomTV TunerCount=4 DeviceID=12345678 channels=6 listen=$C_IP:6077" ]] && pass "C: Opt-in setzt alle 6 ENVs um" || fail "C: Opt-in wirkt nicht wie erwartet"
+echo "== C) Opt-out TELLY_ENV_COMPAT=false: Verhalten wie Referenz"
+run e-new "$NEW_IMAGE" "${DEPLOY_ENV[@]}" -e TELLY_ENV_COMPAT=false; C_NEW=$(summary e-new); rmc e-new
+echo "ref: $A_REF"; echo "new: $C_NEW"
+[[ "$A_REF" == "$C_NEW" ]] && pass "C: Opt-out identisch zur Referenz" || fail "C: Opt-out weicht ab"
+
+echo "== D) Kubernetes: 'telly' ist der Service-Name und loest NICHT auf den Pod auf"
+rmc e-svc; docker run -d --name e-svc --network "$NET" --network-alias telly python:3.14-alpine3.23 sleep 600 >/dev/null
+rmc e-new; docker run -d --name e-new --network "$NET" -v "$DATA:/media:ro" "${DEPLOY_ENV[@]}" "$NEW_IMAGE" >/dev/null
+for _ in $(seq 1 50); do docker exec e-new wget -qO- http://127.0.0.1:6077/discover.json >/dev/null 2>&1 && break; sleep 0.2; done
+D_NEW=$(summary e-new); D_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' e-new)
+D_POD=$(docker run --rm --network "$NET" curlimages/curl:latest -s -o /dev/null -w '%{http_code}' "http://$D_IP:6077/lineup.json")
+echo "new: $D_NEW, Pod-IP $D_IP /lineup.json: $D_POD"
+rmc e-new e-svc
+want "$D_NEW" && [[ $D_POD == 200 ]] && pass "D: startet und ist ueber Pod-IP erreichbar (Probes, Plex)" || fail "D: nicht erreichbar"
+
+echo "== E) Config-Datei mit derselben M3U plus TELLY_IPTV_PLAYLIST: keine doppelten Sender"
+run e-new "$NEW_IMAGE" "${DEPLOY_ENV[@]}" -v "$DATA/telly.config.toml:/etc/telly/telly.config.toml:ro"
+E_NEW=$(summary e-new); docker logs e-new 2>&1 | grep -E 'already configured|Legacy' | sed -E 's/time="[^"]*" //'; rmc e-new
+echo "new: $E_NEW"
+[[ "$E_NEW" == *"channels=6 "* ]] && pass "E: 6 Sender, nicht doppelt" || fail "E: Senderzahl falsch"
 exit $FAILED

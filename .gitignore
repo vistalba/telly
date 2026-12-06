@@ -1,10 +1,6 @@
+/target/
 .last-image
+__pycache__/
 test/results/.cache/
 test/results/*.ts
 test/data/test.ts
-rust/target/
-target/
-.last-image-rust
-__pycache__/
-test/results/*/.cache/
-test/results/*/*.ts

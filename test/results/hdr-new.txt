@@ -1,0 +1,5 @@
+HTTP/1.1 200 OK
+Content-Type: video/mpeg; codecs="avc1.4D401E"
+Date: Sun, 06 Dec 2026 02:50:05 GMT
+Transfer-Encoding: chunked
+

@@ -1,4 +1,0 @@
-18c18
-<         image: docker.io/simonfr/tellytv:latest
----
->         image: localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r3

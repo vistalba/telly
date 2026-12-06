@@ -1,29 +1,27 @@
 # syntax=docker/dockerfile:1.7
 #
-# Drop-in Ersatz fuer docker.io/simonfr/tellytv:latest
-# Quelle: github.com/tellytv/telly, Commit 6208fd1 (= Go-Code des Referenz-Binaries)
+# Telly (Rust-Port) als Drop-in Ersatz fuer docker.io/simonfr/tellytv:latest
+# Gleicher ENTRYPOINT, gleiche Pfade, gleiche Ports; statisches musl-Binary.
 #
-ARG TELLY_COMMIT=6208fd136453a8584ec60c034bc4a65b6823a185
 
 # ---------------------------------------------------------------- builder
 # Basis-Images mit Tag und Digest gepinnt; Dependabot aktualisiert beides.
-FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
-ARG TELLY_COMMIT
+FROM rust:1.100.1-alpine3.24@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS builder
 WORKDIR /src
-ADD --keep-git-dir=false https://github.com/tellytv/telly.git#${TELLY_COMMIT} /src
-COPY overlay/go.mod overlay/go.sum /src/
-COPY patches/ /patches/
+RUN apk add --no-cache musl-dev
+COPY Cargo.toml Cargo.lock build.rs /src/
+COPY src /src/src
+COPY frontend /src/frontend
 # Optionales Build-Secret "extra_ca" (z.B. TLS-inspizierender Proxy). Landet nicht im Image.
 RUN --mount=type=secret,id=extra_ca,required=false \
-    --mount=type=cache,target=/root/go/pkg/mod \
+    --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
     set -e; \
-    if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca > /tmp/ca.crt; export SSL_CERT_FILE=/tmp/ca.crt; fi; \
-    apk add --no-cache patch; \
-    for p in /patches/*.patch; do echo "apply $p"; patch -p1 --no-backup-if-mismatch < "$p"; done; \
-    go mod download && go mod verify; \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath -buildvcs=false \
-      -ldflags "-s -w -buildid=" -o /out/telly . ; \
-    rm -f /tmp/ca.crt
+    if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca > /tmp/ca.crt; export CARGO_HTTP_CAINFO=/tmp/ca.crt SSL_CERT_FILE=/tmp/ca.crt; fi; \
+    cargo build --release --locked; \
+    mkdir -p /out && cp target/release/telly /out/telly; \
+    rm -f /tmp/ca.crt; \
+    ! ldd /out/telly 2>/dev/null | grep -q '=>'
 
 # ---------------------------------------------------------------- runtime
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc

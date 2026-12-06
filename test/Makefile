@@ -1,24 +1,21 @@
-# make test              Go-Image (.last-image), Ergebnisse in results/go
-# make test IMPL=rust    Rust-Image (.last-image-rust), Ergebnisse in results/rust
-# make quick             ohne Kubernetes-Soak
+# make test     Image aus ../.last-image (./build.sh), Ergebnisse in results/
+# make quick    ohne Kubernetes-Soak
+# make perf     Lasttest Referenz vs. neu
 # Optional: EXTRA_CA=<bundle> bei TLS-inspizierendem Proxy, SOAK=<sek> (Default 300)
-IMPL ?= go
 SHELL := /bin/bash
 ROOT := $(abspath ..)
-ifeq ($(IMPL),rust)
-NEW_IMAGE ?= $(shell cat $(ROOT)/.last-image-rust 2>/dev/null)
-else
 NEW_IMAGE ?= $(shell cat $(ROOT)/.last-image 2>/dev/null)
-endif
-RESULTS ?= $(CURDIR)/results/$(IMPL)
-export IMPL NEW_IMAGE RESULTS EXTRA_CA SOAK
+RESULTS ?= $(CURDIR)/results
+export NEW_IMAGE RESULTS EXTRA_CA SOAK
 QUICK := 02-env-mapping 10-differential 20-stream 30-security 40-timezone 60-plex
 ALL := $(QUICK) 50-k8s
+PERF := 70-perf
 
-.PHONY: test quick $(ALL)
+.PHONY: test quick perf $(ALL) $(PERF)
 test: $(ALL)
 quick: $(QUICK)
-$(ALL):
+perf: $(PERF)
+$(ALL) $(PERF):
 	@mkdir -p $(RESULTS)
-	@echo "== $@ ($(IMPL): $(NEW_IMAGE))"
+	@echo "== $@ ($(NEW_IMAGE))"
 	@set -o pipefail; bash $@.sh 2>&1 | tee $(RESULTS)/$@.txt

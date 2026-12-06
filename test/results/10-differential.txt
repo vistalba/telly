@@ -1,0 +1,306 @@
+REF=docker.io/simonfr/tellytv:latest NEW=localhost/tellytv:1.1.0.8-rust1.1.0-8-rustc1.100.1-alpine3.25.0-r5
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
+IDENT  GET     /lineup.json                     status=200/200 bytes=571/571
+IDENT  GET     /lineup.xml                      status=200/200 bytes=956/956
+IDENT  GET     /device.xml                      status=200/200 bytes=434/434
+IDENT  GET     /                                status=200/200 bytes=434/434
+IDENT* GET     /epg.xml                         status=200/200 bytes=1151/1151
+IDENT  GET     /debug.json                      status=200/200 bytes=363/363
+IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
+IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
+IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
+IDENT  GET     /auto/vabc                       status=400/400 bytes=0/0
+IDENT  POST    /lineup.post?scan=start          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=abort          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=foo            status=400/400 bytes=31/31
+IDENT  POST    /lineup.post                     status=400/400 bytes=28/28
+IDENT  GET     /lineup.json                     status=200/200 bytes=1056/1056
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  OPTIONS /discover.json                   status=200/200 bytes=0/0
+IDENT  HEAD    /discover.json                   status=404/404 bytes=0/0
+IDENT  GET     /manage/                         status=200/200 bytes=513/513
+IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
+IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
+IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
+IDENT* = identisch nach Sortierung der <programme>-Elemente (Reihenfolge ist schon in der Referenz zufaellig)
+Faelle: 24, identisch: 24, abweichend: 0
+PASS: Differential-Test: alle Endpunkte identisch
+--- Log t-ref (Zeitstempel entfernt)
+level=info msg="telly is preparing to go live (version=, branch=, revision=)"
+level=info msg="Loading M3U from /media/list.m3u"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+level=info msg="Loading XMLTV from /media/epg.xml"
+level=info msg="Loaded 6 channels into the lineup from testsource"
+level=info msg="telly is live and on the air!"
+level=info msg="Broadcasting from http://192.0.2.10:6077/"
+level=info msg="EPG URL: http://192.0.2.10:6077/epg.xml"
+level=info msg="Lineup JSON: http://192.0.2.10:6077/lineup.json"
+level=info msg="Serving channel number 10000"
+level=info msg="Serving channel number 42"
+level=info msg="Loading M3U from /media/list.m3u"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+level=info msg="Loading XMLTV from /media/epg.xml"
+level=info msg="Loaded 6 channels into the lineup from testsource"
+--- Log t-new (Zeitstempel entfernt)
+level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+level=info msg="telly is preparing to go live (version=, branch=, revision=)"
+level=info msg="iptv.playlist /media/list.m3u is already configured as a source, not adding the legacy provider"
+level=info msg="Loading M3U from /media/list.m3u"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+level=info msg="Loading XMLTV from /media/epg.xml"
+level=info msg="Loaded 6 channels into the lineup from testsource"
+level=info msg="telly is live and on the air!"
+level=info msg="Broadcasting from http://192.0.2.10:6077/"
+level=info msg="EPG URL: http://192.0.2.10:6077/epg.xml"
+level=info msg="Lineup JSON: http://192.0.2.10:6077/lineup.json"
+level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
+level=info msg="Serving channel number 10000"
+level=info msg="Serving channel number 42"
+level=info msg="Loading M3U from /media/list.m3u"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+level=info msg="Loading XMLTV from /media/epg.xml"
+level=info msg="Loaded 6 channels into the lineup from testsource"
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+1a3
+> level=info msg="iptv.playlist /media/list.m3u is already configured as a source, not adding the legacy provider"
+14a17
+> level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
+INFO: Log-Unterschiede siehe diff oben
+--- Determinismus der Referenz: /epg.xml ueber 8 Neustarts des Referenz-Images
+      8 f2b49300b1520645dcf2ffcfccb2a5bb
+--- /metrics (nur informativ, nicht Teil des Vergleichs)
+ref: 63 Zeilen, new: 47 Zeilen
+--- Randfaelle mit Full-Testdaten (Sonderzeichen, doppelte Nummern, Zeitzonen, Routing, /manage, Range, CORS)
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
+DIFF   GET     /lineup.json                     status=200/200 bytes=783/1264
+    header ref: [('content-length', '783'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('content-length', '1264'), ('content-type', 'application/json; charset=utf-8')]
+    body ref: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Vier ohne EPG","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Spor'
+    body new: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Test Vier","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Sport Dr'
+DIFF   GET     /lineup.xml                      status=200/200 bytes=1268/2011
+    header ref: [('content-length', '1268'), ('content-type', 'application/xml')]
+    header new: [('content-length', '2011'), ('content-type', 'application/xml')]
+    body ref: b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Lineup>\n\t<Program>\n\t\t<GuideName>Doppelte Nummer 7</GuideName>\n\t\t<GuideNumber>7</GuideNumber>\n\t\t<URL>http://192.0.2.10:6077/auto/v7</URL>\n\t</Program>\n\t<Program>\n\t\t<GuideName>Vier ohne EPG</GuideName>\n\t\t<GuideNumber>42</GuideNumber>\n\t\t<URL>http:'
+    body new: b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Lineup>\n\t<Program>\n\t\t<GuideName>Doppelte Nummer 7</GuideName>\n\t\t<GuideNumber>7</GuideNumber>\n\t\t<URL>http://192.0.2.10:6077/auto/v7</URL>\n\t</Program>\n\t<Program>\n\t\t<GuideName>Test Vier</GuideName>\n\t\t<GuideNumber>42</GuideNumber>\n\t\t<URL>http://19'
+IDENT  GET     /device.xml                      status=200/200 bytes=434/434
+IDENT  GET     /                                status=200/200 bytes=434/434
+IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
+DIFF   GET     /debug.json                      status=200/200 bytes=363/675
+    header ref: [('content-length', '363'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('content-length', '675'), ('content-type', 'application/json; charset=utf-8')]
+    body ref: b'{"Sources":[{"BaseConfig":{"Provider":"Custom","username":"","password":"","udpxy":"","Filter":"","FilterKey":"","FilterRaw":false,"SortKey":"","SortReverse":false,"Favorites":null,"FavoriteTag":"","IncludeOnly":null,"IncludeOnlyTag":"","CacheFiles":false,"NameKey":"","LogoKey":"","ChannelNumberKey"'
+    body new: b'{"Sources":[{"BaseConfig":{"Provider":"Custom","username":"","password":"","udpxy":"","Filter":"","FilterKey":"","FilterRaw":false,"SortKey":"","SortReverse":false,"Favorites":null,"FavoriteTag":"","IncludeOnly":null,"IncludeOnlyTag":"","CacheFiles":false,"NameKey":"","LogoKey":"","ChannelNumberKey"'
+IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
+IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
+IDENT  GET     /auto/v99999                     status=404/404 bytes=0/0
+IDENT  GET     /auto/vabc                       status=400/400 bytes=0/0
+IDENT  POST    /lineup.post?scan=start          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=abort          status=200/200 bytes=0/0
+IDENT  POST    /lineup.post?scan=foo            status=400/400 bytes=31/31
+IDENT  POST    /lineup.post                     status=400/400 bytes=28/28
+DIFF   GET     /lineup.json                     status=200/200 bytes=1385/2351
+    header ref: [('content-length', '1385'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('content-type', 'application/json; charset=utf-8'), ('transfer-encoding', 'chunked')]
+    body ref: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Vier ohne EPG","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Spor'
+    body new: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Test Vier","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Sport Dr'
+IDENT  GET     /discover.json                   status=200/200 bytes=291/291
+IDENT  OPTIONS /discover.json                   status=200/200 bytes=0/0
+IDENT  HEAD    /discover.json                   status=404/404 bytes=0/0
+IDENT  GET     /manage/                         status=200/200 bytes=513/513
+IDENT  GET     /manage/index.html               status=301/301 bytes=0/0
+IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
+IDENT  GET     /lineup.json/                    status=301/301 bytes=47/47
+IDENT  GET     /auto/v7                         status=301/301 bytes=67/67
+IDENT  GET     /auto/v10001                     status=301/301 bytes=98/98
+IDENT  GET     /auto/v10002                     status=301/301 bytes=55/55
+IDENT  GET     /auto/v                          status=400/400 bytes=0/0
+IDENT  GET     /auto/+10000                     status=301/301 bytes=67/67
+IDENT  GET     /auto/v-0                        status=404/404 bytes=0/0
+IDENT  GET     /auto/v%31                       status=404/404 bytes=0/0
+IDENT  GET     /auto/                           status=404/404 bytes=18/18
+IDENT  GET     /auto                            status=404/404 bytes=18/18
+IDENT  GET     /auto/v1/                        status=301/301 bytes=43/43
+IDENT  GET     /auto/v10000/x                   status=404/404 bytes=18/18
+IDENT  GET     /auto/v10000?y=.xml              status=301/301 bytes=67/67
+IDENT  POST    /lineup.post/                    status=307/307 bytes=0/0
+IDENT  GET     /epg.xml/                        status=301/301 bytes=43/43
+IDENT  GET     /lineup.json/?q=1                status=301/301 bytes=51/51
+IDENT  GET     //                               status=301/301 bytes=36/36
+IDENT  GET     /discover.json//                 status=404/404 bytes=18/18
+IDENT  GET     /LINEUP.JSON                     status=404/404 bytes=18/18
+IDENT  GET     //lineup.json                    status=404/404 bytes=18/18
+IDENT  POST    /doesnotexist                    status=404/404 bytes=18/18
+IDENT  POST    /discover.json                   status=404/404 bytes=18/18
+IDENT  PUT     /lineup.json                     status=404/404 bytes=18/18
+DIFF   GET     /lineup.xml?x=1                  status=200/200 bytes=1385/2351
+    header ref: [('content-length', '1385'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('content-type', 'application/json; charset=utf-8'), ('transfer-encoding', 'chunked')]
+    body ref: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Vier ohne EPG","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Spor'
+    body new: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Test Vier","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Sport Dr'
+DIFF   GET     /lineup.json?a.xml               status=200/200 bytes=2182/3672
+    body ref: b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Lineup>\n\t<Program>\n\t\t<GuideName>Doppelte Nummer 7</GuideName>\n\t\t<GuideNumber>7</GuideNumber>\n\t\t<URL>http://192.0.2.10:6077/auto/v7</URL>\n\t</Program>\n\t<Program>\n\t\t<GuideName>Vier ohne EPG</GuideName>\n\t\t<GuideNumber>42</GuideNumber>\n\t\t<URL>http:'
+    body new: b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Lineup>\n\t<Program>\n\t\t<GuideName>Doppelte Nummer 7</GuideName>\n\t\t<GuideNumber>7</GuideNumber>\n\t\t<URL>http://192.0.2.10:6077/auto/v7</URL>\n\t</Program>\n\t<Program>\n\t\t<GuideName>Test Vier</GuideName>\n\t\t<GuideNumber>42</GuideNumber>\n\t\t<URL>http://19'
+IDENT  GET     /metrics/                        status=301/301 bytes=43/43
+IDENT  GET     /manage                          status=301/301 bytes=43/43
+IDENT  HEAD    /manage/                         status=200/200 bytes=0/0
+IDENT  GET     /manage/favicon.ico              status=200/200 bytes=15086/15086
+IDENT  GET     /manage/styles.css               status=200/200 bytes=128155/128155
+IDENT  GET     /manage/main.js                  status=200/200 bytes=283149/283149
+IDENT  GET     /manage/polyfills.js             status=200/200 bytes=59561/59561
+IDENT  GET     /manage/runtime.js               status=200/200 bytes=1053/1053
+IDENT  GET     /manage/3rdpartylicenses.txt     status=200/200 bytes=2179/2179
+IDENT  GET     /manage/assets/logo.svg          status=200/200 bytes=431/431
+IDENT  GET     /manage/assets                   status=301/301 bytes=0/0
+IDENT  GET     /manage/assets/                  status=200/200 bytes=43/43
+IDENT  GET     /manage/assets/x/                status=404/404 bytes=19/19
+IDENT  GET     /manage/nope                     status=404/404 bytes=19/19
+IDENT  GET     /manage/x/                       status=404/404 bytes=19/19
+IDENT  GET     /manage//index.html              status=301/301 bytes=0/0
+IDENT  GET     /manage/../main.go               status=404/404 bytes=19/19
+IDENT  GET     /manage/%2e%2e/x                 status=404/404 bytes=19/19
+IDENT  GET     /manage/index.html/              status=301/301 bytes=0/0
+IDENT  GET     /manage/main.js                  status=206/206 bytes=10/10
+IDENT  GET     /manage/main.js                  status=206/206 bytes=5/5
+IDENT  GET     /manage/main.js                  status=416/416 bytes=33/33
+IDENT  GET     /manage/main.js                  status=416/416 bytes=14/14
+IDENT  GET     /manage/main.js                  status=206/206 bytes=214/214
+IDENT  GET     /manage/main.js                  status=304/304 bytes=0/0
+IDENT  GET     /manage/main.js                  status=200/200 bytes=283149/283149
+IDENT  GET     /manage/main.js                  status=304/304 bytes=0/0
+IDENT  GET     /manage/main.js                  status=412/412 bytes=0/0
+IDENT  HEAD    /manage/main.js                  status=200/200 bytes=0/0
+IDENT  HEAD    /manage                          status=307/307 bytes=0/0
+IDENT  HEAD    /doesnotexist                    status=404/404 bytes=0/0
+IDENT  OPTIONS /nope                            status=200/200 bytes=0/0
+IDENT  OPTIONS /discover.json                   status=404/404 bytes=18/18
+IDENT  GET     /debug.json/                     status=301/301 bytes=46/46
+DIFF   GET     /lineup.json                     status=200/200 bytes=1385/2351
+    header ref: [('connection', 'close'), ('content-length', '1385'), ('content-type', 'application/json; charset=utf-8')]
+    header new: [('connection', 'close'), ('content-type', 'application/json; charset=utf-8'), ('transfer-encoding', 'chunked')]
+    body ref: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Vier ohne EPG","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Spor'
+    body new: b'[{"GuideName":"Doppelte Nummer 7","GuideNumber":"7","URL":"http://192.0.2.10:6077/auto/v7"},{"GuideName":"Test Vier","GuideNumber":"42","URL":"http://192.0.2.10:6077/auto/v42"},{"GuideName":"Test Eins HD","GuideNumber":"10000","HD":1,"URL":"http://192.0.2.10:6077/auto/v10000"},{"GuideName":"Sport Dr'
+IDENT  GET     /doesnotexist                    status=404/404 bytes=18/18
+IDENT* GET     /epg.xml                         status=200/200 bytes=3364/3364
+IDENT* = identisch nach Sortierung der <programme>-Elemente (Reihenfolge ist schon in der Referenz zufaellig)
+Faelle: 85, identisch: 78, abweichend: 7
+FAIL: Differential-Test Full-Daten: Abweichungen
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+1a3
+> level=warning msg="Legacy --iptv.playlist argument or environment variable provided, using Custom provider with default configuration, this may fail! If so, you should use a configuration file for full flexibility."
+12a15,22
+> level=info msg="Loading M3U from /media/list.m3u"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+> level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+16a27
+> level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
+29a41,48
+> level=info msg="Loading M3U from /media/list.m3u"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+> level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+FAIL: Logs Full-Daten unterschiedlich
+--- Debug-Level: Logs inkl. Konfigurations-Dump und gin-Debugausgaben
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID, TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS"
+2c3,4
+< level=debug msg="Loaded configuration {\n    \"config\": {\n        \"file\": \"\"\n    },\n    \"discovery\": {\n        \"device-auth\": \"telly123\",\n        \"device-firmware-name\": \"hdhomeruntc_atsc\",\n        \"device-firmware-version\": \"20150826\",\n        \"device-friendly-name\": \"SwisscomTV\",\n        \"device-id\": \"12345678\",\n        \"device-manufacturer\": \"Silicondust\",\n        \"device-model-number\": \"HDTC-2US\",\n        \"device-uuid\": \"12345678-AE2A-4E54-BBC9-33AF7D5D6A92\",\n        \"ssdp\": true\n    },\n    \"filter\": {\n        \"regex\": \".*\",\n        \"regex-inclusive\": false\n    },\n    \"iptv\": {\n        \"playlist\": \"\",\n        \"starting-channel\": 10000,\n        \"streams\": 4,\n        \"xmltv-channels\": true\n    },\n    \"log\": {\n        \"level\": \"debug\",\n        \"requests\": true\n    },\n    \"source\": [\n        {\n            \"EPG\": \"/media/full/epg.xml\",\n            \"M3U\": \"/media/full/list.m3u\",\n            \"Name\": \"testsource\",\n            \"Provider\": \"Custom\"\n        }\n    ],\n    \"version\": false,\n    \"web\": {\n        \"base-address\": \"192.0.2.10:6077\",\n        \"listen-address\": \"0.0.0.0:6077\"\n    }\n}"
+---
+> level=debug msg="Loaded configuration {\n    \"config\": {\n        \"file\": \"\"\n    },\n    \"discovery\": {\n        \"device-auth\": \"telly123\",\n        \"device-firmware-name\": \"hdhomeruntc_atsc\",\n        \"device-firmware-version\": \"20150826\",\n        \"device-friendly-name\": \"SwisscomTV\",\n        \"device-id\": \"12345678\",\n        \"device-manufacturer\": \"Silicondust\",\n        \"device-model-number\": \"HDTC-2US\",\n        \"device-uuid\": \"12345678-AE2A-4E54-BBC9-33AF7D5D6A92\",\n        \"ssdp\": true\n    },\n    \"filter\": {\n        \"regex\": \".*\",\n        \"regex-inclusive\": false\n    },\n    \"iptv\": {\n        \"playlist\": \"/media/list.m3u\",\n        \"starting-channel\": 10000,\n        \"streams\": \"4\",\n        \"xmltv-channels\": true\n    },\n    \"log\": {\n        \"level\": \"debug\",\n        \"requests\": true\n    },\n    \"source\": [\n        {\n            \"EPG\": \"/media/full/epg.xml\",\n            \"M3U\": \"/media/full/list.m3u\",\n            \"Name\": \"testsource\",\n            \"Provider\": \"Custom\"\n        }\n    ],\n    \"version\": false,\n    \"web\": {\n        \"base-address\": \"192.0.2.10:6077\",\n        \"listen-address\": \"telly:6077\"\n    }\n}"
+> level=warning msg="Legacy --iptv.playlist argument or environment variable provided, using Custom provider with default configuration, this may fail! If so, you should use a configuration file for full flexibility."
+15a18,27
+> level=info msg="Loading M3U from /media/list.m3u"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+> level=debug msg="These channels (6) passed the filter and successfully parsed: Test Eins HD, Test Zwei HD, Test Drei, Test Vier, Test Fünf Ümlaut, Test Sechs"
+> level=debug msg="These channels (0) did NOT pass the filter: "
+> level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+40c52,53
+< [GIN-debug] Listening and serving HTTP on 0.0.0.0:6077
+---
+> [GIN-debug] Listening and serving HTTP on telly:6077
+> level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
+56a70,79
+> level=info msg="Loading M3U from /media/list.m3u"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+> level=debug msg="These channels (6) passed the filter and successfully parsed: Test Eins HD, Test Zwei HD, Test Drei, Test Vier, Test Fünf Ümlaut, Test Sechs"
+> level=debug msg="These channels (0) did NOT pass the filter: "
+> level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+FAIL: Debug-Logs unterschiedlich
+--- Startfehler: gleiche Meldung, gleicher Exit-Code (Go-Stacktrace nicht verglichen)
+FAIL: Start '--web.base-address=0.0.0.0:6077': ref exit=2 new exit=2
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+FAIL: Start '--web.base-address=1.2.3.4': ref exit=2 new exit=2
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+FAIL: Start '--web.base-address=localhost:x': ref exit=2 new exit=2
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID, TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS"
+FAIL: Start '--log.level=foo': ref exit=2 new exit=2
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+FAIL: Start '--web.listen-address=1.2.3.4:6077': ref exit=2 new exit=2
+0a1
+> level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
+1a3
+> level=warning msg="Legacy --iptv.playlist argument or environment variable provided, using Custom provider with default configuration, this may fail! If so, you should use a configuration file for full flexibility."
+12a15,22
+> level=info msg="Loading M3U from /media/list.m3u"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream1.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream2.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream3.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream4.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream5.ts"
+> level=error msg="The playlist you tried to add has at least one entry using a protocol other than http or udp and you have ffmpeg disabled in your config. This will most likely not work. Offending URI is http://streamsrv:8000/stream6.ts"
+> level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
+PASS: Start '--iptv.streams=abc': exit=2, Meldung identisch
+PASS: Start '--bogus': exit=2, Meldung identisch
+PASS: Start '-c /nonexistent.toml': exit=2, Meldung identisch
+PASS: Start '-c /etc/telly/telly.config.yaml': exit=2, Meldung identisch
+--- --version / --help Vergleich (stdout und stderr getrennt, Exit-Code)
+PASS: CLI '--version' identisch (Filter: 'go version:')
+PASS: CLI '--help' identisch (Filter: '^$^')
+  go version:       go1.17.6
+  go version:       rustc1.100.1

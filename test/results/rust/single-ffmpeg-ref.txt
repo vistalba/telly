@@ -1,2 +1,0 @@
-http=200 content_type=video/mpeg; codecs="avc1.4D401E" bytes=616828
-ffprobe: mpeg2video,320,240,250 mp2,383 

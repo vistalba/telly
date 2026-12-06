@@ -1,4 +1,0 @@
-Go: go1.27.4
-Scanner: govulncheck@v1.10.0
-DB: https://vuln.go.dev
-No vulnerabilities found.

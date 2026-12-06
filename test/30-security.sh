@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# 5d Sicherheit: trivy (ref vs new), govulncheck (Quellcode + Binary), non-root, read-only Root-FS
+# Sicherheit: trivy (ref vs new), cargo audit, forbid(unsafe), non-root, read-only Root-FS
 source "$(dirname "$0")/lib.sh"
 net_up
 TRIVY_IMAGE="${TRIVY_IMAGE:-aquasec/trivy:0.77.0}"
-GO_IMAGE="${GO_IMAGE:-golang:1.27.4-alpine3.24}"
 CACHE="$RESULTS/.cache"; mkdir -p "$CACHE"
 # Optional: TLS-inspizierender Proxy (EXTRA_CA=<bundle>), sonst direkter Zugriff
 PROXY_ARGS=(); if [[ -n "${EXTRA_CA:-}" ]]; then PROXY_ARGS=(--network host -e HTTPS_PROXY="${HTTPS_PROXY:-}" -e SSL_CERT_FILE=/ca.crt -v "$EXTRA_CA:/ca.crt:ro"); fi
@@ -39,32 +38,14 @@ sys.exit(1 if new else 0)
 PY
 [[ ${PIPESTATUS[0]} -eq 0 ]] && pass "trivy: neues Image ohne HIGH/CRITICAL" || fail "trivy: neues Image hat HIGH/CRITICAL"
 
-if [[ "${IMPL:-go}" == rust ]]; then
 echo "===== cargo audit (Cargo.lock, RustSec Advisory DB)"
-RUST_IMAGE="${RUST_IMAGE:-rust:1.100.1-alpine3.24}"
-CA="(test -x /tools/bin/cargo-audit || cargo install --locked --root /tools cargo-audit@0.23.0 >/dev/null 2>&1) && export PATH=/tools/bin:\$PATH && cargo audit --version && cd /src && cargo audit --deny warnings"
-docker run --rm "${PROXY_ARGS[@]}" -v "$ROOT_DIR/rust/app:/src:ro" -v "$CACHE/cargo:/usr/local/cargo/registry" -v "$CACHE/cargo-tools:/tools" "$RUST_IMAGE" \
+RUST_IMAGE="${RUST_IMAGE:-$(sed -n "s/^FROM \(rust:[^@ ]*\).*/\1/p" "$ROOT_DIR/Dockerfile")}"
+CA="(test -x /tools/bin/cargo-audit || cargo install --locked --root /tools cargo-audit@0.23.0 >/dev/null 2>&1) && export PATH=/tools/bin:\$PATH && cargo audit --version && cd /src && cargo audit --file Cargo.lock --deny warnings"
+docker run --rm "${PROXY_ARGS[@]}" -v "$ROOT_DIR:/src:ro" -v "$CACHE/cargo:/usr/local/cargo/registry" -v "$CACHE/cargo-tools:/tools" "$RUST_IMAGE" \
   sh -c "apk add -q musl-dev >/dev/null; $CA" 2>&1 | tee "$RESULTS/cargo-audit.txt"
 [[ ${PIPESTATUS[0]} -eq 0 ]] && pass "cargo audit: keine Advisories (inkl. unmaintained/yanked)" || fail "cargo audit"
 echo "===== unsafe-Code"
-grep -q '^#!\[forbid(unsafe_code)\]' "$ROOT_DIR/rust/app/src/main.rs" && pass "forbid(unsafe_code) gesetzt" || fail "unsafe nicht verboten"
-else
-echo "===== govulncheck (Quellcode, gepatcht wie im Dockerfile)"
-SRC="$CACHE/src"; rm -rf "$SRC"
-git clone -q https://github.com/tellytv/telly.git "$SRC" && git -C "$SRC" checkout -q 6208fd136453a8584ec60c034bc4a65b6823a185
-cp "$ROOT_DIR/overlay/go.mod" "$ROOT_DIR/overlay/go.sum" "$SRC/"
-for p in "$ROOT_DIR"/patches/*.patch; do patch -s -p1 -d "$SRC" < "$p"; done
-GV="cd /src && go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 >/dev/null 2>&1 && govulncheck -version | head -3 && govulncheck ./..."
-docker run --rm "${PROXY_ARGS[@]}" -v "$SRC:/src" -v "$CACHE/gomod:/go/pkg/mod" "$GO_IMAGE" sh -c "$GV" 2>&1 | tee "$RESULTS/govulncheck-source.txt"
-grep -q "No vulnerabilities found" "$RESULTS/govulncheck-source.txt" && pass "govulncheck Quellcode: keine Schwachstellen" || fail "govulncheck Quellcode"
-
-echo "===== govulncheck (Binary aus dem neuen Image)"
-cid=$(docker create "$NEW_IMAGE"); docker cp "$cid:/telly" "$CACHE/telly-new" >/dev/null; docker rm "$cid" >/dev/null
-docker run --rm "${PROXY_ARGS[@]}" -v "$CACHE/telly-new:/telly-bin:ro" -v "$CACHE/gomod:/go/pkg/mod" "$GO_IMAGE" \
-  sh -c "go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 >/dev/null 2>&1 && govulncheck -mode=binary /telly-bin" 2>&1 | tee "$RESULTS/govulncheck-binary.txt"
-grep -q "No vulnerabilities found" "$RESULTS/govulncheck-binary.txt" && pass "govulncheck Binary: keine Schwachstellen" || fail "govulncheck Binary"
-
-fi
+grep -q '^#!\[forbid(unsafe_code)\]' "$ROOT_DIR/src/main.rs" && pass "forbid(unsafe_code) gesetzt" || fail "unsafe nicht verboten"
 echo "===== non-root"
 echo "Image USER: '$(docker inspect -f '{{.Config.User}}' "$NEW_IMAGE")' (ref: '$(docker inspect -f '{{.Config.User}}' "$REF_IMAGE")')"
 start_telly sec-new "$NEW_IMAGE" 26079 telly.config.toml --read-only --cap-drop ALL --security-opt no-new-privileges
@@ -88,5 +69,4 @@ res=$(docker run --rm --network "$NET" curlimages/curl:latest -s -o /dev/null -w
 echo "ffmpeg-Stream read-only: $res"
 [[ $res == "200 "* && ${res#* } -gt 100000 ]] && pass "read-only Root-FS: ffmpeg-Stream ok" || fail "read-only + ffmpeg"
 rmc sec-ff streamsrv
-[[ -n "${SRC:-}" ]] && rm -rf -- "$SRC"; rm -f -- "$CACHE/telly-new"
 exit $FAILED
