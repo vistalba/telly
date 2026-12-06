@@ -2,17 +2,11 @@
 //! Recovery, optional request logging, Prometheus) and Go `net/http` response
 //! framing (header order, Content-Length vs. chunked at 2048 bytes).
 
-use std::convert::Infallible;
 use std::net::SocketAddr;
-use std::pin::Pin;
 use std::sync::Arc;
-use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
 use bytes::Bytes;
-use http_body_util::BodyExt;
-use hyper::body::{Frame, Incoming};
-use hyper::service::service_fn;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt};
 use tokio::sync::mpsc;
 
@@ -106,7 +100,10 @@ struct Req {
     target: String,
     path: String,
     query: Option<String>,
-    headers: hyper::HeaderMap,
+    headers: crate::gohttp::Header,
+    url_string: String,
+    proto: String,
+    close: bool,
     host: String,
     remote: SocketAddr,
     local: SocketAddr,
@@ -115,20 +112,17 @@ struct Req {
 
 impl Req {
     fn header(&self, k: &str) -> Option<String> {
-        self.headers
-            .get(k)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_string)
+        self.headers.get(k).map(str::to_string)
     }
 
     /// `computeApproximateRequestSize`.
     fn approx_size(&self) -> usize {
-        let mut s = self.target.len() + self.method.len() + "HTTP/1.1".len();
-        for (k, v) in &self.headers {
-            if k == hyper::header::HOST {
-                continue;
+        let mut s = self.url_string.len() + self.method.len() + self.proto.len();
+        for (k, vs) in &self.headers.0 {
+            s += k.len();
+            for v in vs {
+                s += v.len();
             }
-            s += k.as_str().len() + v.len();
         }
         s += self.host.len();
         if self.content_length > 0 {
@@ -364,17 +358,27 @@ impl App {
 
     fn recovered(&self, req: &Req, what: &str) -> Resp {
         let now = jiff::ZonedDateTime::now();
-        let mut dump = format!(
-            "{} {} HTTP/1.1\r\nHost: {}\r\n",
-            req.method, req.target, req.host
-        );
-        for (k, v) in &req.headers {
-            if k != hyper::header::HOST {
-                dump.push_str(&format!(
-                    "{}: {}\r\n",
-                    title_case(k.as_str()),
-                    v.to_str().unwrap_or("")
-                ));
+        let mut dump = format!("{} {} {}\r\n", req.method, req.target, req.proto);
+        if !(req.target.starts_with("http://") || req.target.starts_with("https://"))
+            && !req.host.is_empty()
+        {
+            dump.push_str(&format!("Host: {}\r\n", req.host));
+        }
+        if req.content_length == -1 {
+            dump.push_str("Transfer-Encoding: chunked\r\n");
+        }
+        if req.close {
+            dump.push_str("Connection: close\r\n");
+        }
+        let mut hs: Vec<(&String, &Vec<String>)> =
+            req.headers.0.iter().map(|(k, v)| (k, v)).collect();
+        hs.sort_by(|a, b| a.0.cmp(b.0));
+        for (k, vs) in hs {
+            if k == "Transfer-Encoding" || k == "Trailer" {
+                continue;
+            }
+            for v in vs {
+                dump.push_str(&format!("{k}: {}\r\n", v.trim()));
             }
         }
         let line = format!(
@@ -760,183 +764,6 @@ fn http_redirect(method: &str, code: u16, url: &str) -> Resp {
     r
 }
 
-fn title_case(k: &str) -> String {
-    k.split('-')
-        .map(|p| {
-            let mut c = p.chars();
-            match c.next() {
-                Some(f) => f.to_ascii_uppercase().to_string() + &c.as_str().to_ascii_lowercase(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("-")
-}
-
-struct StreamBody {
-    rx: mpsc::Receiver<Bytes>,
-}
-
-impl hyper::body::Body for StreamBody {
-    type Data = Bytes;
-    type Error = Infallible;
-
-    fn poll_frame(
-        mut self: Pin<&mut Self>,
-        cx: &mut Context<'_>,
-    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
-        self.rx.poll_recv(cx).map(|o| o.map(|b| Ok(Frame::data(b))))
-    }
-}
-
-type OutBody = http_body_util::Either<http_body_util::Full<Bytes>, StreamBody>;
-
-/// Go `net/http` framing: sorted handler headers, then Date, then
-/// Content-Length (complete bodies up to 2048 bytes) or chunked encoding.
-fn into_hyper(resp: Resp, is_head: bool) -> hyper::Response<OutBody> {
-    let mut b = hyper::Response::builder().status(resp.status);
-    let mut headers = resp.headers;
-    headers.sort_by(|a, b| a.0.cmp(&b.0));
-    let has_cl = headers
-        .iter()
-        .any(|(k, _)| k.eq_ignore_ascii_case("Content-Length"));
-    for (k, v) in &headers {
-        b = b.header(k.as_str(), v.as_str());
-    }
-    b = b.header(
-        "Date",
-        httpdate::fmt_http_date(std::time::SystemTime::now()),
-    );
-    let body_allowed =
-        !(resp.status == 304 || resp.status == 204 || (100..200).contains(&resp.status));
-    match resp.body {
-        Body::Full(bytes) => {
-            if !has_cl
-                && body_allowed
-                && (bytes.len() <= 2048 || is_head)
-                && (!is_head || !bytes.is_empty())
-            {
-                b = b.header("Content-Length", bytes.len().to_string());
-            }
-            let bytes = if is_head { Bytes::new() } else { bytes };
-            if !has_cl && bytes.len() > 2048 {
-                // Force chunked framing like Go does for large single writes.
-                let (tx, rx) = mpsc::channel(1);
-                let _ = tx.try_send(bytes);
-                return b
-                    .body(http_body_util::Either::Right(StreamBody { rx }))
-                    .unwrap_or_default_resp();
-            }
-            b.body(http_body_util::Either::Left(http_body_util::Full::new(
-                bytes,
-            )))
-            .unwrap_or_default_resp()
-        }
-        Body::Stream(rx) => b
-            .body(http_body_util::Either::Right(StreamBody { rx }))
-            .unwrap_or_default_resp(),
-    }
-}
-
-trait OrDefault {
-    fn unwrap_or_default_resp(self) -> hyper::Response<OutBody>;
-}
-
-impl OrDefault for Result<hyper::Response<OutBody>, http::Error> {
-    fn unwrap_or_default_resp(self) -> hyper::Response<OutBody> {
-        self.unwrap_or_else(|_| {
-            let mut r = hyper::Response::new(http_body_util::Either::Left(
-                http_body_util::Full::new(Bytes::new()),
-            ));
-            *r.status_mut() = hyper::StatusCode::INTERNAL_SERVER_ERROR;
-            r
-        })
-    }
-}
-
-fn bad_request() -> hyper::Response<OutBody> {
-    let mut r = hyper::Response::new(http_body_util::Either::Left(http_body_util::Full::new(
-        Bytes::from_static(b"400 Bad Request"),
-    )));
-    *r.status_mut() = hyper::StatusCode::BAD_REQUEST;
-    r.headers_mut().insert(
-        "content-type",
-        hyper::header::HeaderValue::from_static("text/plain; charset=utf-8"),
-    );
-    r.headers_mut().insert(
-        "connection",
-        hyper::header::HeaderValue::from_static("close"),
-    );
-    r
-}
-
-async fn service(
-    app: Arc<App>,
-    remote: SocketAddr,
-    local: SocketAddr,
-    req: hyper::Request<Incoming>,
-) -> Result<hyper::Response<OutBody>, Infallible> {
-    let (parts, body) = req.into_parts();
-    let target = parts
-        .uri
-        .path_and_query()
-        .map(|p| p.as_str().to_string())
-        .unwrap_or_else(|| parts.uri.to_string());
-    let (raw_path, query) = match target.split_once('?') {
-        Some((p, q)) => (p.to_string(), Some(q.to_string())),
-        None => (target.clone(), None),
-    };
-    let Ok(path) = crate::gourl::unescape_path(&raw_path) else {
-        return Ok(bad_request());
-    };
-    let host = parts
-        .uri
-        .authority()
-        .map(|a| a.to_string())
-        .or_else(|| {
-            parts
-                .headers
-                .get(hyper::header::HOST)
-                .and_then(|h| h.to_str().ok())
-                .map(str::to_string)
-        })
-        .unwrap_or_default();
-    let content_length = parts
-        .headers
-        .get(hyper::header::CONTENT_LENGTH)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.parse::<i64>().ok())
-        .unwrap_or(0);
-    // The request body is never used by telly; drain it to keep the connection usable.
-    let _ = body.collect().await;
-    let close = parts
-        .headers
-        .get(hyper::header::CONNECTION)
-        .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| v.eq_ignore_ascii_case("close"));
-    let is_head = parts.method == hyper::Method::HEAD;
-    let req = Req {
-        method: parts.method.as_str().to_string(),
-        target,
-        path,
-        query,
-        headers: parts.headers,
-        host,
-        remote,
-        local,
-        content_length,
-    };
-    let resp = app.handle(req).await;
-    let mut out = into_hyper(resp, is_head);
-    if close {
-        out.headers_mut().insert(
-            "connection",
-            hyper::header::HeaderValue::from_static("close"),
-        );
-    }
-    Ok(out)
-}
-
 /// Binds like Go's `net.Listen("tcp", addr)`.
 pub fn listen(addr: &str) -> Result<std::net::TcpListener, String> {
     let (host, port) = split_host_port(addr).map_err(|e| format!("listen tcp: {e}"))?;
@@ -1046,13 +873,51 @@ pub async fn run(app: Arc<App>, listener: std::net::TcpListener) -> std::io::Res
         let local = stream.local_addr().unwrap_or(remote);
         let app = app.clone();
         tokio::spawn(async move {
-            let io = hyper_util::rt::TokioIo::new(stream);
-            let svc = service_fn(move |req| service(app.clone(), remote, local, req));
-            let _ = hyper::server::conn::http1::Builder::new()
-                .title_case_headers(true)
-                .serve_connection(io, svc)
-                .await;
+            let conn = crate::gohttp::Conn::new(stream, remote, local);
+            crate::gohttp::serve_conn(conn, move |r, remote, local| {
+                let app = app.clone();
+                async move { app.serve_request(r, remote, local).await }
+            })
+            .await;
         });
+    }
+}
+
+impl App {
+    async fn serve_request(
+        self: Arc<Self>,
+        r: crate::gohttp::Request,
+        remote: SocketAddr,
+        local: SocketAddr,
+    ) -> crate::gohttp::HandlerResponse {
+        let query = if r.url.force_query || !r.url.raw_query.is_empty() {
+            Some(r.url.raw_query.clone())
+        } else {
+            None
+        };
+        let req = Req {
+            method: r.method,
+            target: r.request_uri,
+            path: r.url.path.clone(),
+            query,
+            url_string: r.url.to_go_string(),
+            proto: r.proto,
+            close: r.close,
+            headers: r.header,
+            host: r.host,
+            remote,
+            local,
+            content_length: r.content_length,
+        };
+        let resp = self.handle(req).await;
+        crate::gohttp::HandlerResponse {
+            status: resp.status,
+            header: resp.headers,
+            body: match resp.body {
+                Body::Full(b) => crate::gohttp::HandlerBody::Full(b),
+                Body::Stream(rx) => crate::gohttp::HandlerBody::Stream(rx),
+            },
+        }
     }
 }
 

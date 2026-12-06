@@ -5,6 +5,7 @@
 
 mod cli;
 mod gofmt;
+mod gohttp;
 mod gotime;
 mod gourl;
 mod goxml;

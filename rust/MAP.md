@@ -7,6 +7,7 @@
 | spf13/viper, mapstructure | viper.rs |
 | sirupsen/logrus TextFormatter | logrus.rs, gofmt.rs |
 | routes.go, gin, gin-contrib/cors, ginrus | web.rs |
+| net/http Server (Go 1.17) | gohttp.rs |
 | packr Frontend, net/http FileServer (/manage) | manage.rs, frontend/ |
 | lineup.go, providers (custom m3u) | lineup.rs |
 | m3u-Parser (jamesnetherton/m3u) | m3u.rs |

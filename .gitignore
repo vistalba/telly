@@ -7,3 +7,4 @@ target/
 .last-image-rust
 __pycache__/
 test/results/*/.cache/
+test/results/*/*.ts

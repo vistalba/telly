@@ -205,7 +205,7 @@ impl Url {
             Some((a, b)) => (a, Some(b)),
             None => (raw, None),
         };
-        let mut url = Self::parse_inner(u)
+        let mut url = Self::parse_inner(u, false)
             .map_err(|e| format!("parse {}: {e}", crate::gofmt::go_quote(raw)))?;
         if let Some(f) = frag {
             url.fragment = unescape(f, Mode::Fragment)
@@ -219,7 +219,13 @@ impl Url {
         Ok(url)
     }
 
-    fn parse_inner(raw: &str) -> Result<Url, String> {
+    /// `url.ParseRequestURI` (no fragment split, origin- or absolute-form only).
+    pub fn parse_request_uri(raw: &str) -> Result<Url, String> {
+        Self::parse_inner(raw, true)
+            .map_err(|e| format!("parse {}: {e}", crate::gofmt::go_quote(raw)))
+    }
+
+    fn parse_inner(raw: &str, via_request: bool) -> Result<Url, String> {
         if raw.bytes().any(|b| b < 0x20 || b == 0x7f) {
             return Err("net/url: invalid control character in URL".into());
         }
@@ -245,13 +251,18 @@ impl Url {
                 url.opaque = rest;
                 return Ok(url);
             }
+            if via_request {
+                return Err("invalid URI for request".into());
+            }
             if let Some(colon) = rest.find(':') {
                 if rest.find('/').is_none_or(|slash| colon < slash) {
                     return Err("first path segment in URL cannot contain colon".into());
                 }
             }
         }
-        if (!url.scheme.is_empty() || !rest.starts_with("///")) && rest.starts_with("//") {
+        if (!url.scheme.is_empty() || !via_request && !rest.starts_with("///"))
+            && rest.starts_with("//")
+        {
             let after = &rest[2..];
             let (authority, path) = match after.find('/') {
                 Some(i) => (&after[..i], after[i..].to_string()),
@@ -377,11 +388,6 @@ impl Url {
 /// Path escaping of `url.URL.EscapedPath` for a path without RawPath.
 pub fn escape_path(p: &str) -> String {
     escape(p, Mode::Path)
-}
-
-/// `url.PathUnescape`-like decoding used for the request path (`URL.Path`).
-pub fn unescape_path(p: &str) -> Result<String, String> {
-    unescape(p, Mode::Path)
 }
 
 /// `url.QueryUnescape`.

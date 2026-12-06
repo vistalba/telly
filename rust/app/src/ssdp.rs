@@ -120,7 +120,10 @@ pub fn setup(base_address: &str, device_name: &str, device_uuid: &str) -> Result
         )
     })?;
     let _ = sock.set_reuse_address(true);
-    sock.bind(&SocketAddr::V4(laddr).into()).map_err(|e| {
+    // Go's listenDatagram binds a multicast laddr to the wildcard address
+    // (same port, SO_REUSEADDR) so unicast and all groups are received.
+    let bind_addr = SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, laddr.port());
+    sock.bind(&SocketAddr::V4(bind_addr).into()).map_err(|e| {
         format!(
             "listen udp4 {laddr}: bind: {}",
             crate::gofmt::go_errno_text(&e)
