@@ -1,9 +1,12 @@
 # Release: Git-Tag rust-v<Cargo-Version>-r<Revision> (z.B. rust-v1.1.0-8-r5) baut amd64 und arm64 nativ,
 # pusht nach ghcr.io/<owner>/telly (Multi-Arch, nie :latest), prueft mit den Deployment-ENVs und erstellt das GitHub-Release.
 name: release
+# Ausloeser: Tag-Push oder ein im GitHub-UI/API veroeffentlichtes Release mit diesem Tag.
 on:
   push:
     tags: ["rust-v*"]
+  release:
+    types: [published]
 permissions:
   contents: read
 concurrency:
@@ -13,6 +16,7 @@ env:
   IMAGE_REPO: ghcr.io/${{ github.repository_owner }}/telly
 jobs:
   meta:
+    if: github.event_name == 'push' || startsWith(github.event.release.tag_name, 'rust-v')
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.t.outputs.tag }}
@@ -106,4 +110,8 @@ jobs:
             echo "- \`TELLY_WEB_LISTEN_ADDRESS=<hostname>:<port>\` bindet auf alle Interfaces am Port."
             echo "- Details und Testnachweise: \`REPORT.md\`, \`DECISIONS.md\`."
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md --target "$GITHUB_SHA"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "telly Rust ${GITHUB_REF_NAME#rust-v}" --notes-file notes.md --target "$GITHUB_SHA"
+          fi

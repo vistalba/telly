@@ -68,4 +68,4 @@ CI auf GitHub (vistalba/telly, Branch rust-port): grün (Commit 0db9a22).
 Workflow `.github/workflows/release.yml`, ausgelöst durch Git-Tag `rust-v<Cargo-Version>-r<Revision>` (z.B. `rust-v1.1.0-8-r5`):
 baut amd64 und arm64 nativ, pusht `ghcr.io/vistalba/telly:<Tag-Schema>` und `:<Git-Tag>` (Multi-Arch, nie `:latest`),
 Smoke-Test mit den Deployment-ENVs aus der Registry, erstellt das GitHub-Release mit Image-Digest.
-Neues Release: Revision in Tag erhöhen, `git tag rust-v1.1.0-8-r6 && git push origin rust-v1.1.0-8-r6`.
+Neues Release: Revision erhöhen und Tag pushen (`git tag rust-v1.1.0-8-r6 && git push origin rust-v1.1.0-8-r6`) oder auf GitHub ein Release mit diesem Tag auf `rust-port` veröffentlichen.
