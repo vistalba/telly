@@ -225,7 +225,8 @@ CI (`.github/workflows/`):
   updates are merged once all checks pass.
 
 Release: update [`CHANGELOG.md`](CHANGELOG.md) and the version in `Cargo.toml`, then
-`git tag v1.2.3 && git push origin v1.2.3` (or create a release with a new tag on GitHub).
+`git tag v1.2.3 && git push origin v1.2.3`, or on GitHub *Releases → Draft a new release* with a new tag
+`v1.2.3` on `main` (the workflow adds the image section to the notes).
 Security issues: [`SECURITY.md`](SECURITY.md).
 
 ## License

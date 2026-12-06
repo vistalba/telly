@@ -220,4 +220,10 @@ jobs:
             printf '## Image\n```\n%s:%s\n%s@%s\n%s:%s-slim   # without ffmpeg\n```\n' "$IMAGE" "$v" "$IMAGE" "$DIGEST" "$IMAGE" "$v"
             printf 'Platforms: linux/amd64, linux/arm64. Changes: see CHANGELOG.md.\n'
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "telly $v" --notes-file notes.md --generate-notes --verify-tag "${pre[@]}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Release created in the web UI: add the image section above its notes.
+            { echo; gh release view "$GITHUB_REF_NAME" --json body --jq .body; } >> notes.md
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "telly $v" --notes-file notes.md --generate-notes --verify-tag "${pre[@]}"
+          fi
