@@ -107,7 +107,7 @@ With `-c`, environment variables are not read (as in telly 1.1.0.8). Example: [`
   # FilterKey = "group-title"         #   otherwise on the value of FilterKey
   # IncludeOnly = ["CH"]              # tracks with IncludeOnlyTag: keep only listed values
   # IncludeOnlyTag = "group-title"
-  # Udpxy = "udpxy:4022"              # no effect (bug in 1.1.0.8), see docs/CONFIGURATION.md
+  # Udpxy = "udpxy:4022"              # stream udp:// multicast URLs through http://<udpxy>/udp/<group>:<port>/
 ```
 
 Further `[[Source]]` keys: `NameKey`, `LogoKey`, `ChannelNumberKey`, `EPGMatchKey` (M3U tag to use
@@ -198,6 +198,8 @@ auto-discovery; manual entry in Plex works without).
 | `--version` | Go version | Rust version |
 | Schedules Direct | panics on login errors, drops programmes | errors logged, guide kept, fixed merge |
 | `--log.requests` | no effect | logs requests |
+| `Udpxy` | no effect | multicast URLs streamed through udpxy |
+| `SortKey` | stops telly if the tag exists | sorts the tracks |
 | `/epg.xml` order | random per start | stable (the most frequent order of the reference) |
 | Security findings (trivy HIGH/CRITICAL) | 138 | 0 |
 

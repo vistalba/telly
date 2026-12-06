@@ -1,6 +1,6 @@
 IDENT  head /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10000 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [32768, 32768, 6280, 3948, 2048, 31660, 21376, 2048] new: [8836, 13160, 2048, 3216, 12972, 3384, 2048, 2048]
+       chunk sizes ref: [32768, 19872, 32768, 21000, 3196, 3948, 20680, 3948] new: [8836, 7708, 2048, 2048, 2048, 2048, 2048, 13448]
 IDENT  head /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10003 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [16544, 29328, 23688, 2256, 4888, 17860, 5076, 4512] new: [8836, 14476, 4888, 12032, 4700, 2048, 2048, 2860]
+       chunk sizes ref: [13724, 32768, 25324, 4888, 3196, 2048, 2048, 29556] new: [8836, 14476, 4888, 12032, 4700, 2048, 2048, 4740]

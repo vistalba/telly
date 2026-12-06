@@ -1,11 +1,11 @@
-REF=docker.io/simonfr/tellytv@sha256:f94143a7d666a1aa952f3922080a70d3c1825d4251777a9a86cf776561e21ce6 NEW=localhost/telly:2.0.0
+REF=docker.io/simonfr/tellytv@sha256:f94143a7d666a1aa952f3922080a70d3c1825d4251777a9a86cf776561e21ce6 NEW=localhost/telly:2.0.1
 IDENT  GET     /discover.json                   status=200/200 bytes=291/291
 IDENT  GET     /lineup_status.json              status=200/200 bytes=84/84
 IDENT  GET     /lineup.json                     status=200/200 bytes=571/571
 IDENT  GET     /lineup.xml                      status=200/200 bytes=956/956
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
-IDENT  GET     /epg.xml                         status=200/200 bytes=1151/1151
+IDENT* GET     /epg.xml                         status=200/200 bytes=1151/1151
 IDENT  GET     /debug.json                      status=200/200 bytes=363/363
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=301/301 bytes=67/67
@@ -80,9 +80,8 @@ level=info msg="Loading XMLTV from /media/epg.xml"
 level=info msg="Loaded 6 channels into the lineup from testsource"
 PASS: Logs identical (without time stamps/latency)
 --- Determinism of the reference: /epg.xml over 8 restarts of the reference image
-      2 02bc27c7eef09d0955c2bb834359ee39
-      1 d85b7086fcaf3a9b767f114a86780aa5
-      5 f2b49300b1520645dcf2ffcfccb2a5bb
+      1 02bc27c7eef09d0955c2bb834359ee39
+      7 f2b49300b1520645dcf2ffcfccb2a5bb
 INFO: the reference does not serve epg.xml deterministically (order of the programmes)
 --- /metrics (informational, not compared)
 ref: 63 lines, new: 47 lines

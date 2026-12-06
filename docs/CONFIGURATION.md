@@ -2,7 +2,8 @@
 
 Complete reference of every setting of telly 1.1.0.8 as implemented in this image. Self-contained:
 it does not depend on the upstream README or wiki (tellytv/telly). Behaviour is the one of the
-reference image `docker.io/simonfr/tellytv:latest` (commit 6208fd1) unless marked **2.0.0**.
+reference image `docker.io/simonfr/tellytv:latest` (commit 6208fd1) unless marked **2.0.0** or
+**2.0.1** (fixes, ADR-9).
 
 Each setting lists the test that compares it against the reference image (`test/`):
 
@@ -11,6 +12,8 @@ Each setting lists the test that compares it against the reference image (`test/
   the redirect target of every channel and the start-up log must be identical.
 * `settings:env-<variant>`: same, but this image gets the value as environment variable and the
   reference as config value.
+* `settings:<variant> (fixed)`: settings fixed in 2.0.1; the reference behaves differently, so this
+  image is checked against the expected result (channel order, redirect target, log line).
 * other names: the test script of that name (`10-differential`, `20-stream`, `60-plex`, ...).
 * `unit`: Rust unit tests only (no reference comparison possible).
 
@@ -116,8 +119,8 @@ Notes:
 | `LogoKey` | `tvg-logo` | tag used as logo | same |
 | `ChannelNumberKey` | `tvg-chno` | tag used as channel number | same |
 | `EPGMatchKey` | `tvg-id` | tag matched against the guide's channel ids | same |
-| `Udpxy` | empty | original bug kept: the multicast URL is rewritten internally, but streams still use the original `udp://` URL (redirect and ffmpeg). No effect; write `http://<udpxy>/udp/<group>:<port>/` URLs into the M3U instead | `settings:source-udpxy` |
-| `SortKey`, `SortReverse` | empty | original bug kept: a `SortKey` that exists in the M3U stops telly at start-up ("the provided sort key ... doesn't exist"), one that does not exist changes nothing. Do not use | `settings:source-sort-*` |
+| `Udpxy` | empty | `host:port` of a udpxy proxy; multicast stream URLs (`udp://239.x.x.x:port`, also `udp://@...`) are streamed as `http://<udpxy>/udp/<group>:<port>/` (redirect and ffmpeg). Other URLs are unchanged. **2.0.1**: no effect in 1.1.0.8 | `settings:source-udpxy (fixed)` |
+| `SortKey`, `SortReverse` | empty | M3U tag to sort the tracks by before numbering, ascending (`SortReverse = true`: descending), stable; tracks without the tag sort as empty. Affects the numbers assigned from `Starting-Channel`, not numbers from the M3U. A tag no track has: order kept, warning. **2.0.1**: in 1.1.0.8 an existing tag stopped telly at start-up | `settings:source-sort-key*` (fixed) |
 | `Favorites`, `FavoriteTag` | empty | accepted, no effect (as in 1.1.0.8) | `settings:source-favorites` |
 | `Username`, `Password` | empty | accepted, no effect with the `Custom` provider; put credentials into the URLs | `settings:source-credentials` |
 | `CacheFiles` | `false` | accepted, no effect (as in 1.1.0.8) | `settings:source-cache-files` |
@@ -147,12 +150,12 @@ Upstream README examples use `Sort = ...`; the actual key is `SortKey`.
 * SSDP packets with a non-empty `Device-UUID` (`60-plex` compares SSDP with an empty UUID).
 * Gzip-compressed local files (only URLs are unpacked, as in the original).
 
-## Original bugs kept for compatibility
+## Original behaviour that was kept
 
-Kept so that existing setups behave exactly as before; candidates for a fix in a later version:
+Fixed in 2.0.0/2.0.1 (ADR-9): `--log.requests`, Schedules Direct, `Udpxy`, `SortKey`.
+Still as in 1.1.0.8:
 
-* `Udpxy` has no effect (see above).
-* `SortKey` stops telly when the key exists, does nothing otherwise.
-* `Filter` with a missing `FilterKey` tag: no warning, matched as empty string.
-* `Favorites`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive`: accepted, no effect.
+* `Filter` with a missing `FilterKey` tag: the track is matched as empty string.
+* `Favorites`, `FavoriteTag`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive`: accepted, no
+  effect (unfinished features of 1.1.0.8 without a defined behaviour).
 * `Base-Address` with a host name that does not resolve stops telly at start-up.

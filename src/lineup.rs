@@ -826,14 +826,23 @@ impl Lineup {
             }
         };
         if !src.sort_key.is_empty() && tracks.len() > 1 {
+            // Fixed in 2.0.0 (telly 1.1.0.8 stopped when the key existed, ADR-9): stable sort by
+            // the tag value, ascending (SortReverse: descending); tracks without the tag count as "".
             let key = &src.sort_key;
             if tracks.iter().any(|t| t.tags.contains_key(key)) {
-                return Err(GoPanic::logrus(
-                    &format!("the provided sort key ({key}) doesn't exist in the M3U!"),
-                    &[],
-                ));
+                let empty = String::new();
+                tracks.sort_by(|a, b| {
+                    let (x, y) = (
+                        a.tags.get(key).unwrap_or(&empty),
+                        b.tags.get(key).unwrap_or(&empty),
+                    );
+                    if src.sort_reverse { y.cmp(x) } else { x.cmp(y) }
+                });
+            } else {
+                log_warn!(
+                    "the provided sort key ({key}) doesn't exist in the M3U, the order is kept"
+                );
             }
-            // Every comparison sees two empty strings: the order is kept.
         }
         let mut added = 0i64;
         let mut ok_names = Vec::new();

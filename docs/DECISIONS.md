@@ -62,6 +62,7 @@ Branches: `main` (release), `dev` (development), `rust-port` (frozen initial por
 | `--version`, debug log "Build context" | `go1.17.6` | `rustc<version>` | text only |
 | Schedules Direct | panics or drops data on errors (ADR-9) | fixed (ADR-9) | only with Schedules Direct credentials |
 | `--log.requests` | no effect (ADR-9) | logs requests | logs only, off by default |
+| `Udpxy`, `SortKey` | no effect / stops telly (ADR-9) | work as documented | only when set |
 | Panics | Go stack trace | message without stack trace | logs only |
 | EPG order | random per process start (Go map, measured: 3 variants in 8 starts) | always the most frequent reference variant, byte-identical | test: output must equal one reference variant |
 | Chunk boundaries in the ffmpeg stream | depend on the pipe fill level, differ from request to request | same mechanism (32 KB reads, 2048 bufio) | headers and payload byte-identical |
@@ -88,6 +89,18 @@ Replacement: differential tests against the running reference image (record/repl
 - **HTTPS sources**: reqwest is built with `rustls-no-provider`; without an installed crypto provider every HTTPS playlist,
   guide or Schedules Direct request panicked. The ring provider is now installed once (`lineup::init_tls`).
   Evidence: `lineup::tests::playlist_over_http` and the Schedules Direct tests use the same client set-up.
+
+- **`Udpxy`** (2.0.1): the original rewrote multicast URLs into `ProviderChannel.StreamURL` but the
+  stream handler used `Track.URI`, so the setting had no effect. The handler now uses the stream URL
+  (redirect and ffmpeg). Format kept: `http://<udpxy>/udp/<group>:<port>/`; udpxy accepts the
+  trailing slash (`rparse.c`: `atoi` stops at `/`). Evidence: `settings:source-udpxy`.
+- **`SortKey`** (2.0.1): the original stopped telly when the tag existed (inverted check) and sorted
+  by empty strings otherwise. Now a stable sort by the tag value, ascending, `SortReverse`
+  descending (the upstream README: "sort alphabetically"); a tag no track has logs a warning.
+  Evidence: `settings:source-sort-key*`.
+- Kept as in 1.1.0.8: `Favorites`, `CacheFiles`, `VideoOnDemand`, `--filter.regex-inclusive` (no
+  defined behaviour), `Filter` matching a missing tag as empty string, `Base-Address` resolution at
+  start-up (`docs/CONFIGURATION.md`).
 
 ## ADR-10 Versioning and reference image
 - Own Semantic Versioning from 2.0.0 (1.x would be confused with telly 1.1.0.8). `--version` stays empty as in the reference

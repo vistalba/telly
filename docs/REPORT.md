@@ -21,8 +21,9 @@ response is byte-identical to the reference. Changes against the reference beyon
 | Differential, base data | 24/24 endpoints identical (status, headers, body), logs identical | 10-differential.txt |
 | Differential, full data + edge cases | 85/85 identical, logs identical | 10-differential.txt |
 | Debug logs | identical except the "Build context" line (compiler version) | 10-differential.txt |
-| Every setting (30 config variants: Discovery, IPTV, Filter, Log, Web, Misc, every `[[Source]]` key, remote and gzip sources) | identical: all endpoints, redirect of every channel, start-up log; 2 variants stop both images identically (original bugs, see CONFIGURATION.md) | 15-settings.txt |
+| Every setting (27 config variants: Discovery, IPTV, Filter, Log, Web, Misc, every `[[Source]]` key, remote and gzip sources) | identical: all endpoints, redirect of every channel, start-up log; 1 variant stops both images identically (unresolvable `Base-Address`, see CONFIGURATION.md) | 15-settings.txt |
 | Settings as environment variables (9 variants) | same effect as the config value in the reference | 15-settings.txt |
+| Settings fixed in 2.0.1 (`Udpxy`, `SortKey`, `SortReverse`, missing `SortKey`) | expected result: udpxy redirect for multicast, numbering in sort order, warning | 15-settings.txt |
 | Start-up errors | 9/9 same message, exit 2 | 10-differential.txt |
 | `--help`, `--version` | identical (except the Go version line) | 10-differential.txt |
 | `--log.requests` | new: request lines logged; reference: none (fix, ADR-9) | 10-differential.txt |

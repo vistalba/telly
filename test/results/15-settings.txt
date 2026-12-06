@@ -66,26 +66,26 @@ PASS: source-filter-raw: endpoints, redirects and log identical
 == source-include-only
    35 identical, 0 different, channels ref=10 new=10
 PASS: source-include-only: endpoints, redirects and log identical
-== source-sort-missing-key
-   39 identical, 0 different, channels ref=14 new=14
-PASS: source-sort-missing-key: endpoints, redirects and log identical
-== source-sort-existing-key
-PASS: source-sort-existing-key: both refuse to start, same message
 == source-keys
    43 identical, 0 different, channels ref=18 new=18
 PASS: source-keys: endpoints, redirects and log identical
 == source-favorites
    39 identical, 0 different, channels ref=14 new=14
 PASS: source-favorites: endpoints, redirects and log identical
-== source-udpxy
-   39 identical, 0 different, channels ref=14 new=14
-PASS: source-udpxy: endpoints, redirects and log identical
 == source-credentials
    39 identical, 0 different, channels ref=14 new=14
 PASS: source-credentials: endpoints, redirects and log identical
 == source-cache-files
    39 identical, 0 different, channels ref=14 new=14
 PASS: source-cache-files: endpoints, redirects and log identical
+== source-sort-key (fixed in 2.0.0)
+PASS: source-sort-key: numbers assigned in group-title order Film, News, Sport (stable)
+== source-sort-key-reverse (fixed in 2.0.0)
+PASS: source-sort-key-reverse: numbers assigned in reverse group-title order Sport, News, Film (stable)
+== source-sort-key-missing (fixed in 2.0.0)
+PASS: source-sort-key-missing: order kept, warning logged
+== source-udpxy (fixed in 2.0.0)
+PASS: source-udpxy: multicast redirected to udpxy, other channels unchanged
 == env-starting-channel
    39 identical, 0 different, channels ref=14 new=14
 PASS: env-starting-channel: endpoints, redirects and log identical

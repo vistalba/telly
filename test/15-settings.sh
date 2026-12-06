@@ -146,13 +146,6 @@ variant source-filter-raw "$G${SRC}  Filter = \"tvg-chno=\\\"7\\\"\"
 variant source-include-only "$G${SRC}  IncludeOnly = [\"Sport\"]
   IncludeOnlyTag = \"group-title\"
 "
-# a SortKey that does not exist leaves the order unchanged
-variant source-sort-missing-key "$G${SRC}  SortKey = \"x-sort\"
-"
-# original bug: the check is inverted, a SortKey that exists stops telly at start-up
-variant source-sort-existing-key "$G${SRC}  SortKey = \"group-title\"
-  SortReverse = true
-"
 variant source-keys "$G${SRC}  NameKey = \"tvg-name\"
   LogoKey = \"tvg-id\"
   ChannelNumberKey = \"tvg-id\"
@@ -161,13 +154,57 @@ variant source-keys "$G${SRC}  NameKey = \"tvg-name\"
 variant source-favorites "$G${SRC}  Favorites = [\"ch2.test\"]
   FavoriteTag = \"tvg-id\"
 "
-variant source-udpxy "$G${SRC}  Udpxy = \"udpxy.example.invalid:4022\"
-"
 variant source-credentials "$G${SRC}  Username = \"user\"
   Password = \"pass\"
 "
 variant source-cache-files "$G${SRC}  CacheFiles = true
 "
+# Settings fixed in 2.0.0 (ADR-9): the reference behaves differently by design, so the new image is
+# checked against the expected behaviour. fixed <name> <toml> <python check>; the check can use
+# lineup() -> [(number, name)], redirect(n) -> (status, Location) and log (start-up log).
+fixed() {
+  local name=$1 cfg=$2 check=$3
+  printf '%s' "$cfg" > "$OUT/$name.toml"
+  printf '%s\n' "$check" > "$OUT/$name-check.py"
+  rmc s-new
+  docker run -d --name s-new --network "$NET" -p "127.0.0.1:27077:6077" -e TZ=Europe/Zurich -e TELLY_ENV_COMPAT=false \
+    -v "$DATA:/media:ro" -v "$OUT/$name.toml:/etc/telly/telly.config.toml:ro" "$NEW_IMAGE" >/dev/null
+  echo "== $name (fixed in 2.0.0)"
+  if ! wait_http http://127.0.0.1:27077/discover.json 15; then fail "$name: does not start"; docker logs s-new 2>&1 | tail -5; rmc s-new; return; fi
+  sleep 0.5; docker logs s-new 2>&1 | sed -E 's/time="[^"]*" //' > "$OUT/$name-log-new.txt"
+  if python3 "$TEST_DIR/fixedcheck.py" 27077 "$OUT/$name-log-new.txt" "$OUT/$name-check.py" > "$OUT/$name-check.txt" 2>&1; then
+    pass "$name: $(tail -1 "$OUT/$name-check.txt")"; else fail "$name"; cat "$OUT/$name-check.txt"; fi
+  rmc s-new
+}
+BSRC=${SRC//\/media\/full\//\/media\/}
+fixed source-sort-key "$G${BSRC}  SortKey = \"group-title\"
+" '
+got = lineup(); print(got)
+assert got == [("42", "Test Vier"), ("10000", "Test Fünf Ümlaut"), ("10001", "Test Sechs"), ("10002", "Test Eins HD"),
+               ("10003", "Test Zwei HD"), ("10004", "Test Drei")], got
+print("numbers assigned in group-title order Film, News, Sport (stable)")'
+fixed source-sort-key-reverse "$G${BSRC}  SortKey = \"group-title\"
+  SortReverse = true
+" '
+got = lineup(); print(got)
+assert got == [("42", "Test Vier"), ("10000", "Test Drei"), ("10001", "Test Eins HD"), ("10002", "Test Zwei HD"),
+               ("10003", "Test Fünf Ümlaut"), ("10004", "Test Sechs")], got
+print("numbers assigned in reverse group-title order Sport, News, Film (stable)")'
+fixed source-sort-key-missing "$G${BSRC}  SortKey = \"x-sort\"
+" '
+got = lineup(); print(got)
+assert [n for n, _ in got] == ["42", "10000", "10001", "10002", "10003", "10004"] and got[1][1] == "Test Eins HD", got
+assert "the provided sort key (x-sort) doesn" in log and "the order is kept" in log, log
+print("order kept, warning logged")'
+fixed source-udpxy "$G${SRC}  Udpxy = \"udpxy.example.invalid:4022\"
+" '
+multi = [n for n, name in lineup() if name.startswith("Fünf")]
+assert multi, lineup()
+for n in multi:
+    st, loc = redirect(n); print(n, st, loc)
+    assert (st, loc) == (301, "http://udpxy.example.invalid:4022/udp/239.1.2.3:1234/"), (st, loc)
+st, loc = redirect("7"); print("7", st, loc); assert loc.startswith("http://streamsrv:8000/"), loc
+print("multicast redirected to udpxy, other channels unchanged")'
 # Environment variables (TELLY_<SECTION>_<KEY>, ADR-3): new image with ENV = reference with config value
 variant_env() { # variant_env <name> <reference config> <env...>; new image: base config + ENVs
   local name=$1 cfg=$2; shift 2

@@ -1,11 +1,11 @@
-Host UTC now: 2026-12-06T10:51
-ref first log entry: time="2026-12-06T10:51:38Z"
+Host UTC now: 2026-12-06T12:08
+ref first log entry: time="2026-12-06T12:08:34Z"
 ref zoneinfo in the image: ls: /usr/share/zoneinfo/Europe/Zurich: No such file or directory
-new first log entry: time="2026-12-06T11:51:39+01:00"
+new first log entry: time="2026-12-06T13:08:34+01:00"
 new zoneinfo in the image: /usr/share/zoneinfo/Europe/Zurich
 PASS: new: log time stamps in Europe/Zurich (+01:00)
 INFO: ref ignores TZ (no tzdata in the reference image), time stamps in UTC
-time difference ref/new (absolute): 1 s (only the notation differs)
+time difference ref/new (absolute): 0 s (only the notation differs)
 epg bytes 1151/1151, raw identical=True, canonically identical=True
 PASS: EPG times identical (TZ does not change epg.xml)
 start="20261205200000 +0000"

@@ -21,6 +21,7 @@
 [[Source]]
   Name = "testsource"
   Provider = "Custom"
-  M3U = "/media/full/list.m3u"
-  EPG = "/media/full/epg.xml"
-  SortKey = "x-sort"
+  M3U = "/media/list.m3u"
+  EPG = "/media/epg.xml"
+  SortKey = "group-title"
+  SortReverse = true
