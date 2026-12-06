@@ -132,6 +132,35 @@ fn env_compat_enabled() -> bool {
     )
 }
 
+/// Config keys telly reads (`viper.Get*` call sites), for the startup log line.
+const ENV_KEYS: &[&str] = &[
+    "discovery.device-auth",
+    "discovery.device-firmware-name",
+    "discovery.device-firmware-version",
+    "discovery.device-friendly-name",
+    "discovery.device-id",
+    "discovery.device-manufacturer",
+    "discovery.device-model-number",
+    "discovery.device-uuid",
+    "discovery.ssdp",
+    "filter.regex",
+    "filter.regex-inclusive",
+    "iptv.ffmpeg",
+    "iptv.playlist",
+    "iptv.starting-channel",
+    "iptv.streams",
+    "iptv.xmltv-channels",
+    "log.level",
+    "log.requests",
+    "misc.ignore-epg-icons",
+    "web.base-address",
+    "web.listen-address",
+];
+
+fn env_underscore(key: &str) -> String {
+    format!("TELLY_{}", key.replace(['.', '-'], "_").to_uppercase())
+}
+
 fn apply_env_compat(v: &mut Viper) {
     if !env_compat_enabled() {
         return;
@@ -148,9 +177,15 @@ fn apply_env_compat(v: &mut Viper) {
             v.set(key, Value::Str(val));
         }
     }
+    // Only variables that map to a config key; Kubernetes adds TELLY_SERVICE_HOST,
+    // TELLY_PORT_* etc. for a Service named "telly", which telly never reads.
     let active: Vec<String> = std::env::vars()
         .map(|(k, _)| k)
-        .filter(|k| k.starts_with("TELLY_") && k != "TELLY_ENV_COMPAT" && !k.contains('.'))
+        .filter(|k| {
+            ENV_KEYS.iter().any(|key| env_underscore(key) == *k)
+                || k == "TELLY_DISCOVERY_FRIENDLYNAME"
+                || k == "TELLY_DISCOVERY_DEVICEID"
+        })
         .collect();
     if !active.is_empty() {
         log_info!(
