@@ -144,12 +144,12 @@ SAME   GET /lineup_status.json curl/1.1 close  (ref 203, new 203 bytes; semantic
 SAME   GET /lineup_status.json curl/1.1 plex-header close  (ref 203, new 203 bytes; semantically identical)
 SAME   GET /lineup_status.json HTTP/1.0  (ref 184, new 184 bytes; semantically identical)
 SAME   HEAD /lineup_status.json close  (ref 105, new 105 bytes; semantically identical)
-SAME   GET /auto/v10000 curl/1.1 close  (ref 617529, new 618035 bytes; semantically identical)
-SAME   GET /auto/v10000 curl/1.1 plex-header close  (ref 617510, new 618016 bytes; semantically identical)
+SAME   GET /auto/v10000 curl/1.1 close  (ref 617628, new 617843 bytes; semantically identical)
+SAME   GET /auto/v10000 curl/1.1 plex-header close  (ref 617518, new 618063 bytes; semantically identical)
 IDENT  GET /auto/v10000 HTTP/1.0  (616909 bytes)
 SAME   HEAD /auto/v10000 close  (ref 105, new 105 bytes; semantically identical)
-SAME   GET /auto/v10005 curl/1.1 close  (ref 617597, new 618169 bytes; semantically identical)
-SAME   GET /auto/v10005 curl/1.1 plex-header close  (ref 617621, new 618266 bytes; semantically identical)
+SAME   GET /auto/v10005 curl/1.1 close  (ref 617537, new 617974 bytes; semantically identical)
+SAME   GET /auto/v10005 curl/1.1 plex-header close  (ref 617268, new 617978 bytes; semantically identical)
 IDENT  GET /auto/v10005 HTTP/1.0  (616909 bytes)
 SAME   HEAD /auto/v10005 close  (ref 105, new 105 bytes; semantically identical)
 SAME   GET /auto/v99999 curl/1.1 close  (ref 78, new 78 bytes; semantically identical)
@@ -174,16 +174,15 @@ PASS: Plex API (ffmpeg): status, headers and body identical (header order and fr
 ===== Stream ffmpeg: head byte by byte, body
 IDENT  head /auto/v10000: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10000 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [8836, 19364, 19928, 7144, 12032, 3384, 6016, 6392] new: [8836, 9964, 1316, 940, 940, 1316, 4888, 14288]
+       chunk sizes ref: [32768, 19872, 32768, 21000, 2256, 2048, 21264, 24628] new: [13724, 9588, 4888, 14288, 1128, 1316, 940, 2256]
 IDENT  head /auto/v10003: HTTP/1.1 200 OK\r\nContent-Type: video/mpeg; codecs="avc1.4D401E"\r\nDate: <DATE>\r\nConnection: close\r\nTransfer-Encoding: chunked
 IDENT  body /auto/v10003 without chunk framing, first 616828 bytes (ref 616828, new 616828 received)
-       chunk sizes ref: [8836, 17484, 2048, 11864, 2256, 2048, 31848, 20248] new: [8836, 9964, 2256, 2256, 4888, 12032, 2256, 1128]
+       chunk sizes ref: [32768, 19872, 14664, 4512, 6204, 16544, 6204, 3384] new: [8836, 9964, 3196, 1316, 4888, 14288, 3384, 940]
 PASS: Plex stream (ffmpeg): headers identical, payload byte-identical
 
 ===== /epg.xml: order of the reference per process start (Go map iteration)
 reference variant 765e9884f29c7811: 5x of 8 starts
-reference variant 2cadef8746fc02e3: 1x of 8 starts
-reference variant a0c3303c490fcd52: 2x of 8 starts
+reference variant a0c3303c490fcd52: 3x of 8 starts
 new (3 starts): 765e9884f29c7811 765e9884f29c7811 765e9884f29c7811
 PASS: /epg.xml: new output is byte-identical to a reference variant (stable across starts)
 

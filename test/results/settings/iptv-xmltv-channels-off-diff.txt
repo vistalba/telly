@@ -4,7 +4,7 @@ IDENT  GET     /lineup.json                     status=200/200 bytes=924/924
 IDENT  GET     /lineup.xml                      status=200/200 bytes=1460/1460
 IDENT  GET     /device.xml                      status=200/200 bytes=434/434
 IDENT  GET     /                                status=200/200 bytes=434/434
-IDENTf GET     /epg.xml                         status=200/200 bytes=3805/3805
+IDENT* GET     /epg.xml                         status=200/200 bytes=3805/3805
 IDENT~ GET     /debug.json                      status=200/200 bytes=363/310
 IDENT  GET     /auto/v10000                     status=301/301 bytes=67/67
 IDENT  GET     /auto/v42                        status=404/404 bytes=0/0
