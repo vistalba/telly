@@ -6,6 +6,10 @@ versions: [Semantic Versioning](https://semver.org/). Image tags follow the vers
 
 ## [2.1.0] - unreleased
 
+### Security
+* `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659). In telly it parses Schedules Direct responses and JSON config files.
+* `serde`/`serde_core` 1.0.230: 1.0.229 was yanked (cargo deny failed).
+
 ### Changed
 * HTTP server: hyper instead of the own rebuild of Go `net/http` (ADR-11). Plex requests get the same status,
   headers and body; header order, `Content-Length` instead of chunked for larger bodies and the handling of
