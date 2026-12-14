@@ -1,4 +1,4 @@
 18c18
 <         image: localhost/telly-reference:1.1.0.8
 ---
->         image: localhost/telly:2.0.0
+>         image: localhost/telly:2.1.0

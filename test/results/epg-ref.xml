@@ -15,6 +15,10 @@
 		<display-name>Test Drei</display-name>
 		<lcn>10002</lcn>
 	</channel>
+	<programme start="20261206060000 +0000" stop="20261206070000 +0000" channel="ch3.test">
+		<title lang="de">Sport Test</title>
+		<category lang="de">Sports</category>
+	</programme>
 	<programme start="20261205200000 +0000" stop="20261205210000 +0000" channel="ch1.test">
 		<title lang="de">Tagesschau Test</title>
 		<desc lang="de">Testsendung</desc>
@@ -23,9 +27,5 @@
 	<programme start="20261205210000 +0100" stop="20261205223000 +0100" channel="ch2.test">
 		<title lang="de">Film Test</title>
 		<category lang="de">Movie</category>
-	</programme>
-	<programme start="20261206060000 +0000" stop="20261206070000 +0000" channel="ch3.test">
-		<title lang="de">Sport Test</title>
-		<category lang="de">Sports</category>
 	</programme>
 </tv>

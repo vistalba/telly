@@ -8,8 +8,9 @@ image `docker.io/simonfr/tellytv:latest`.
 Rust port by **vistalba**, based on telly by Tom Bowditch. MIT License (see [License](#license)).
 
 * Plex sees the same device: every response Plex requests (`discover.json`, `lineup.json`,
-  `lineup_status.json`, `device.xml`, `epg.xml`, streams, SSDP) is byte-identical to the
-  reference image, tested on TCP level with Plex's own request patterns.
+  `lineup_status.json`, `device.xml`, `epg.xml`, streams, SSDP) has the same status, headers and
+  content as the reference image, tested on TCP level with Plex's own request patterns. Since 2.1.0
+  the HTTP layer is [hyper](https://hyper.rs); header order and framing may differ ([ADR-11](docs/DECISIONS.md)).
 * The existing deployment environment variables (`TELLY_IPTV_PLAYLIST`, `TELLY_IPTV_STREAMS`, ...)
   **work**. In the reference image they were silently ignored.
 * Pure Rust (no Go, no C code; musl libc linked statically), `#![forbid(unsafe_code)]`, non-root,
@@ -107,13 +108,16 @@ With `-c`, environment variables are not read (as in telly 1.1.0.8). Example: [`
   # FilterKey = "group-title"         #   otherwise on the value of FilterKey
   # IncludeOnly = ["CH"]              # tracks with IncludeOnlyTag: keep only listed values
   # IncludeOnlyTag = "group-title"
-  # Udpxy = "udpxy:4022"              # rewrite multicast URLs to http://<udpxy>/udp/<group>/
+  # Udpxy = "udpxy:4022"              # stream udp:// multicast URLs through http://<udpxy>/udp/<group>:<port>/
 ```
 
 Further `[[Source]]` keys: `NameKey`, `LogoKey`, `ChannelNumberKey`, `EPGMatchKey` (M3U tag to use
-instead of the track name, `tvg-logo`, `tvg-chno`, `tvg-id`), `SortKey`, `SortReverse`,
-`Favorites`, `FavoriteTag`, `Username`, `Password`. Only the `Custom` provider exists (as in telly
-1.1.0.8, other names behave like `Custom`). More than 420 channels make Plex hang: filter them.
+instead of the track name, `tvg-logo`, `tvg-chno`, `tvg-id`). Only the `Custom` provider exists (as in
+telly 1.1.0.8, other names behave like `Custom`). More than 420 channels make Plex hang: filter them.
+
+**Every setting** (defaults, effect, original bugs that were kept, which test compares it against
+the reference image): [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md). It does not depend on the
+upstream documentation.
 
 ### Environment variables
 
@@ -195,6 +199,8 @@ auto-discovery; manual entry in Plex works without).
 | `--version` | Go version | Rust version |
 | Schedules Direct | panics on login errors, drops programmes | errors logged, guide kept, fixed merge |
 | `--log.requests` | no effect | logs requests |
+| `Udpxy` | no effect | multicast URLs streamed through udpxy |
+| `SortKey` | stops telly if the tag exists | sorts the tracks |
 | `/epg.xml` order | random per start | stable (the most frequent order of the reference) |
 | Security findings (trivy HIGH/CRITICAL) | 138 | 0 |
 
@@ -207,6 +213,7 @@ cargo test                       # unit tests (toolchain from rust-toolchain.tom
 cargo deny check                 # advisories, licenses, sources (deny.toml)
 ./build.sh                       # local image localhost/telly:dev (→ .last-image), TARGET=slim for the slim variant
 cd test && make quick            # differential tests against docker.io/simonfr/tellytv (pinned digest)
+                                 # incl. 15-settings: every config key and ENV against the reference
 cd test && make test             # plus Kubernetes (kind) soak with the original manifest
 ```
 

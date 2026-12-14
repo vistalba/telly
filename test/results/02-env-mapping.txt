@@ -1,5 +1,5 @@
 == A) deployment ENVs (underscore), no config
-level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_DISCOVERY_DEVICEID, TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME"
+level=info msg="TELLY_* environment variables are active (disable with TELLY_ENV_COMPAT=false): TELLY_IPTV_PLAYLIST, TELLY_WEB_LISTEN_ADDRESS, TELLY_IPTV_STREAMS, TELLY_DISCOVERY_FRIENDLYNAME, TELLY_DISCOVERY_DEVICEID"
 level=info msg="Loaded 6 channels into the lineup from Legacy provider created using arguments/environment variables"
 level=info msg="TELLY_WEB_LISTEN_ADDRESS=telly:6077: host name is not used for binding, listening on all interfaces, port 6077"
 ref: FriendlyName=telly TunerCount=1 DeviceID=12345678 channels=0 listen=127.0.0.1:6077

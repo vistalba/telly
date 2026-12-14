@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: telly
-        image: localhost/telly:2.0.0
+        image: localhost/telly:2.1.0
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6077

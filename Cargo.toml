@@ -1,6 +1,6 @@
 [package]
 name = "telly"
-version = "2.0.0"
+version = "2.1.0"
 description = "IPTV proxy for Plex Live TV (HDHomeRun emulation), Rust port of tellytv/telly 1.1.0.8"
 license = "MIT"
 repository = "https://github.com/vistalba/telly"
@@ -14,11 +14,14 @@ bytes = "1.12.2"
 jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tz-fat", "tzdb-zoneinfo"] }
 flate2 = "1.1.11"
 httpdate = "1.0.3"
+http-body = "1.1.0"
+hyper = { version = "1.13.0", features = ["server", "http1"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
 if-addrs = "0.15.0"
 regex = "1.13.2"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "gzip", "blocking", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 socket2 = { version = "0.6.5", features = ["all"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "process", "io-util", "time", "sync", "signal"] }
 toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }

@@ -1,0 +1,27 @@
+[Discovery]
+  Device-Auth = "telly123"
+  Device-ID = "12345678"
+  Device-UUID = ""
+  Device-Firmware-Name = "hdhomeruntc_atsc"
+  Device-Firmware-Version = "20150826"
+  Device-Friendly-Name = "SwisscomTV"
+  Device-Manufacturer = "Silicondust"
+  Device-Model-Number = "HDTC-2US"
+  SSDP = true
+[IPTV]
+  Streams = 4
+  Starting-Channel = 10000
+  XMLTV-Channels = true
+[Log]
+  Level = "info"
+  Requests = false
+[Web]
+  Base-Address = "192.0.2.10:6077"
+  Listen-Address = "0.0.0.0:6077"
+[Misc]
+  Ignore-EPG-Icons = true
+[[Source]]
+  Name = "testsource"
+  Provider = "Custom"
+  M3U = "/media/full/list.m3u"
+  EPG = "/media/full/epg.xml"

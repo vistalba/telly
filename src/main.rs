@@ -5,7 +5,6 @@
 
 mod cli;
 mod gofmt;
-mod gohttp;
 mod gotime;
 mod gourl;
 mod goxml;
@@ -16,6 +15,7 @@ mod manage;
 mod metrics;
 mod panic;
 mod sd;
+mod server;
 mod ssdp;
 mod viper;
 mod web;
@@ -145,7 +145,6 @@ const ENV_KEYS: &[&str] = &[
     "discovery.device-uuid",
     "discovery.ssdp",
     "filter.regex",
-    "filter.regex-inclusive",
     "iptv.ffmpeg",
     "iptv.playlist",
     "iptv.starting-channel",
@@ -219,8 +218,17 @@ fn validate_config(v: &Viper) -> Result<(), GoPanic> {
             ));
         }
     };
+    // A base address host name that does not resolve here (yet) is no reason to stop: the resolved
+    // address is only used for the plausibility checks below, and Plex resolves the name itself.
+    // Fixed in 2.0.1 (telly 1.1.0.8 stopped, ADR-9). Syntax errors (port) still stop.
     let base = match resolve_tcp_addr(&v.get_string("web.base-address")) {
         Ok(ip) => ip,
+        Err(e) if e.starts_with("lookup ") => {
+            log_warn!(
+                "base address does not resolve here ({e}), starting anyway; Plex must be able to resolve it"
+            );
+            None
+        }
         Err(e) => {
             return Err(GoPanic::logrus(
                 "Error when parsing Base addresses, please check the address and try again.",
