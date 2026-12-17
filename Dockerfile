@@ -28,7 +28,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     ! ldd /out/telly 2>/dev/null | grep -q '=>'
 
 # ---------------------------------------------------------------- runtime base
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS runtime
 RUN --mount=type=secret,id=extra_ca,required=false \
     set -e; \
     if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca > /tmp/ca.crt; export SSL_CERT_FILE=/tmp/ca.crt; fi; \
